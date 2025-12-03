@@ -1,0 +1,999 @@
+<%- include('../partials/header', { currentPath: '/admin', styles: ['admin'] }) %>
+
+<!-- Advanced Page Loader -->
+<%- include('../partials/advanced-loader') %>
+
+<div class="admin-content">
+    <div class="page-header">
+        <div class="page-actions">
+            <button class="btn btn-primary" id="refreshBtn">
+                <i class="fas fa-sync-alt"></i> Refresh Data
+            </button>
+        </div>
+    </div>
+
+    <!-- System Alerts -->
+    <% if (alerts && alerts.length > 0) { %>
+        <div class="alerts-container" id="alertsContainer">
+            <% alerts.forEach(alert => { %>
+                <div class="alert alert-<%= alert.type %>">
+                    <div class="alert-content">
+                        <i class="fas fa-<%= alert.type === 'warning' ? 'exclamation-triangle' : 'exclamation-circle' %>"></i>
+                        <span><%= alert.message %></span>
+                    </div>
+                    <a href="<%= alert.link %>" class="alert-action">View</a>
+                </div>
+            <% }) %>
+        </div>
+    <% } %>
+
+    <!-- Summary Cards -->
+    <div class="summary-grid">
+        <div class="glass-card summary-card">
+            <div class="summary-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="summary-content">
+                <h3 class="summary-title">Total Users</h3>
+                <p class="summary-value" id="userCount"><%= userCount %></p>
+            </div>
+        </div>
+        <div class="glass-card summary-card">
+            <div class="summary-icon">
+                <i class="fas fa-receipt"></i>
+            </div>
+            <div class="summary-content">
+                <h3 class="summary-title">Total Expenses</h3>
+                <p class="summary-value expense" id="totalExpenses">$<%= totalExpenses.toFixed(2) %></p>
+            </div>
+        </div>
+        <div class="glass-card summary-card">
+            <div class="summary-icon">
+                <i class="fas fa-wallet"></i>
+            </div>
+            <div class="summary-content">
+                <h3 class="summary-title">Total Income</h3>
+                <p class="summary-value income" id="totalIncome">$<%= totalIncome.toFixed(2) %></p>
+            </div>
+        </div>
+        <div class="glass-card summary-card">
+            <div class="summary-icon">
+                <i class="fas fa-exchange-alt"></i>
+            </div>
+            <div class="summary-content">
+                <h3 class="summary-title">Total Budgets</h3>
+                <p class="summary-value" id="budgetCount"><%= budgetCount %></p>
+            </div>
+        </div>
+        <div class="glass-card summary-card">
+            <div class="summary-icon">
+                <i class="fas fa-bell"></i>
+            </div>
+            <div class="summary-content">
+                <h3 class="summary-title">Reminders</h3>
+                <p class="summary-value" id="reminderCount"><%= reminderCount %></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Content -->
+    <div class="dashboard-grid">
+        <!-- Financial Overview -->
+        <div class="glass-card financial-card">
+            <h2 class="card-title"><i class="fas fa-dollar-sign"></i> Financial Overview</h2>
+            <div class="financial-stats">
+                <div class="financial-stat">
+                    <h3>Current Balance</h3>
+                    <p class="stat-value <%= currentBalance >= 0 ? 'income' : 'expense' %>" id="currentBalance">
+                        $<%= currentBalance.toFixed(2) %>
+                    </p>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="financialChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="glass-card activity-card">
+            <h2 class="card-title"><i class="fas fa-history"></i> Recent Activity</h2>
+            <div class="activity-list" id="activityList">
+                <% if (recentActivity && recentActivity.length > 0) { %>
+                    <% recentActivity.forEach(activity => { %>
+                        <div class="activity-item">
+                            <div class="activity-icon <%= activity.type === 'income' ? 'income' : 'expense' %>">
+                                <i class="fas fa-<%= activity.type === 'income' ? 'arrow-up' : 'arrow-down' %>"></i>
+                            </div>
+                            <div class="activity-details">
+                                <div class="activity-header">
+                                    <h4><%= activity.category %></h4>
+                                    <span class="activity-amount <%= activity.type === 'income' ? 'income' : 'expense' %>">
+                                        <%= activity.type === 'income' ? '+' : '-' %>$<%= activity.amount.toFixed(2) %>
+                                    </span>
+                                </div>
+                                <p class="activity-description"><%= activity.description || 'No description' %></p>
+                                <div class="activity-meta">
+                                    <span class="activity-user">
+                                        <i class="fas fa-user"></i> <%= activity.user ? `${activity.user.firstName} ${activity.user.lastName}` : 'Unknown User' %>
+                                    </span>
+                                    <span class="activity-date">
+                                        <i class="fas fa-calendar-alt"></i> <%= new Date(activity.date).toLocaleDateString() %>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <div class="empty-state">
+                        <i class="fas fa-info-circle"></i>
+                        <p>No recent activity found</p>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- Recent Users -->
+        <div class="glass-card recent-users-card">
+            <h2 class="card-title"><i class="fas fa-users"></i> Recent Users</h2>
+            <a href="/admin/users" class="card-action">View All</a>
+            <div class="table-responsive">
+                <table class="table" id="recentUsersTable">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% recentUsers.forEach(user => { %>
+                            <tr>
+                                <td><%= user.firstName %> <%= user.lastName %></td>
+                                <td><%= user.email %></td>
+                                <td>
+                                    <span class="status-badge <%= user.isVerified ? 'verified' : 'unverified' %>">
+                                        <i class="fas fa-<%= user.isVerified ? 'check-circle' : 'times-circle' %>"></i>
+                                        <%= user.isVerified ? 'Verified' : 'Unverified' %>
+                                    </span>
+                                </td>
+                                <td><%= new Date(user.createdAt).toLocaleDateString() %></td>
+                                <td class="actions">
+                                    <a href="/admin/users?search=<%= user.email %>" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <button class="btn btn-sm btn-warning toggle-status" data-user-id="<%= user._id %>" data-verified="<%= user.isVerified %>">
+                                        <i class="fas <%= user.isVerified ? 'fa-user-times' : 'fa-user-check' %>"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Expense Categories -->
+        <div class="glass-card categories-card">
+            <h2 class="card-title"><i class="fas fa-tags"></i> Top Expense Categories</h2>
+            <a href="/admin/analytics" class="card-action">View Analytics</a>
+            <div class="chart-container">
+                <canvas id="categoriesChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="glass-card quick-links-card">
+            <h2 class="card-title"><i class="fas fa-link"></i> Quick Links</h2>
+            <div class="quick-links">
+                <a href="/admin/analytics" class="quick-link">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Analytics</span>
+                </a>
+                <a href="/admin/users" class="quick-link">
+                    <i class="fas fa-user-cog"></i>
+                    <span>User Management</span>
+                </a>
+                <a href="/dashboard" class="quick-link">
+                    <i class="fas fa-home"></i>
+                    <span>Main Dashboard</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <div class="toast-content">
+            <i class="fas fa-check-circle toast-icon success"></i>
+            <div class="toast-message">Dashboard data refreshed successfully!</div>
+        </div>
+        <div class="toast-progress"></div>
+    </div>
+</div>
+
+<!-- Include Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    /* Dashboard Layout */
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+
+    .financial-card {
+        grid-column: span 6;
+        padding: 20px;
+    }
+
+    .activity-card {
+        grid-column: span 6;
+        padding: 20px;
+    }
+
+    .recent-users-card {
+        grid-column: span 8;
+        padding: 20px;
+    }
+
+    .categories-card {
+        grid-column: span 4;
+        padding: 20px;
+    }
+
+    .quick-links-card {
+        grid-column: span 12;
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+
+    .summary-card {
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        transition: all 0.3s ease;
+        background-color: rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(10px);
+        border-radius: var(--border-radius);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    [data-theme="light"] .summary-card {
+        background-color: rgba(255, 255, 255, 0.3);
+        border: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .summary-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .summary-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: rgba(108, 92, 231, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: var(--primary);
+    }
+
+    .summary-content {
+        flex: 1;
+    }
+
+    .summary-title {
+        font-size: 16px;
+        color: var(--text);
+        opacity: 0.8;
+        margin-bottom: 5px;
+    }
+
+    .summary-value {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text);
+    }
+
+    .income {
+        color: var(--success);
+    }
+
+    .expense {
+        color: var(--danger);
+    }
+
+    /* Financial Stats */
+    .financial-stats {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+    }
+
+    .financial-stat {
+        text-align: center;
+        padding: 15px;
+        background-color: rgba(0, 0, 0, 0.2);
+        border-radius: 8px;
+        flex: 1;
+        margin: 0 10px;
+    }
+
+    [data-theme="light"] .financial-stat {
+        background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .financial-stat h3 {
+        font-size: 14px;
+        color: var(--text-light);
+        margin-bottom: 10px;
+    }
+
+    .stat-value {
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    /* Chart Container */
+    .chart-container {
+        height: 300px;
+        margin-top: 20px;
+    }
+
+    /* Activity List */
+    .activity-list {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .activity-item {
+        display: flex;
+        gap: 15px;
+        padding: 15px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    [data-theme="light"] .activity-item {
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+    }
+
+    .activity-icon.income {
+        background-color: rgba(0, 184, 148, 0.2);
+        color: var(--success);
+    }
+
+    .activity-icon.expense {
+        background-color: rgba(214, 48, 49, 0.2);
+        color: var(--danger);
+    }
+
+    .activity-details {
+        flex: 1;
+    }
+
+    .activity-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 5px;
+    }
+
+    .activity-header h4 {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text);
+        margin: 0;
+    }
+
+    .activity-amount {
+        font-weight: 600;
+    }
+
+    .activity-description {
+        font-size: 14px;
+        color: var(--text-light);
+        margin-bottom: 10px;
+    }
+
+    .activity-meta {
+        display: flex;
+        gap: 15px;
+        font-size: 12px;
+        color: var(--text-light);
+    }
+
+    .activity-meta i {
+        margin-right: 5px;
+    }
+
+    /* Empty State */
+    .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 30px;
+        color: var(--text-light);
+    }
+
+    .empty-state i {
+        font-size: 40px;
+        margin-bottom: 15px;
+    }
+
+    /* Status Badge */
+    .status-badge {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .verified {
+        background-color: rgba(0, 184, 148, 0.2);
+        color: var(--success);
+    }
+
+    .unverified {
+        background-color: rgba(214, 48, 49, 0.2);
+        color: var(--danger);
+    }
+
+    /* System Alerts */
+    .alerts-container {
+        margin-bottom: 25px;
+    }
+
+    .alert {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        background-color: rgba(0, 0, 0, 0.2);
+        backdrop-filter: blur(10px);
+        border-left: 4px solid;
+    }
+
+    [data-theme="light"] .alert {
+        background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .alert-warning {
+        border-left-color: var(--warning);
+    }
+
+    .alert-danger {
+        border-left-color: var(--danger);
+    }
+
+    .alert-content {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .alert-content i {
+        font-size: 20px;
+    }
+
+    .alert-warning i {
+        color: var(--warning);
+    }
+
+    .alert-danger i {
+        color: var(--danger);
+    }
+
+    .alert-action {
+        padding: 5px 15px;
+        border-radius: 20px;
+        background-color: rgba(255, 255, 255, 0.1);
+        color: var(--text);
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+    .alert-action:hover {
+        background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Toast Notification */
+    .toast {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        background-color: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(10px);
+        color: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        display: flex;
+        flex-direction: column;
+        min-width: 300px;
+        transform: translateY(100px);
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        z-index: 2000;
+    }
+
+    .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .toast-content {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .toast-icon {
+        font-size: 24px;
+    }
+
+    .toast-icon.success {
+        color: var(--success);
+    }
+
+    .toast-icon.error {
+        color: var(--danger);
+    }
+
+    .toast-message {
+        flex: 1;
+    }
+
+    .toast-progress {
+        height: 3px;
+        background-color: rgba(255, 255, 255, 0.3);
+        margin-top: 10px;
+        border-radius: 3px;
+        width: 100%;
+        transition: width 5s linear;
+    }
+
+    .toast.show .toast-progress {
+        width: 0;
+    }
+
+    .quick-links-card, .recent-users-card, .financial-card, .activity-card, .categories-card {
+        margin-bottom: 30px;
+        background-color: rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(10px);
+        border-radius: var(--border-radius);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        position: relative;
+        padding: 20px;
+    }
+
+    [data-theme="light"] .quick-links-card,
+    [data-theme="light"] .recent-users-card,
+    [data-theme="light"] .financial-card,
+    [data-theme="light"] .activity-card,
+    [data-theme="light"] .categories-card {
+        background-color: rgba(255, 255, 255, 0.3);
+        border: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .card-title {
+        font-size: 18px;
+        margin-bottom: 20px;
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .quick-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .quick-link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 200px;
+        height: 120px;
+        background: rgba(108, 92, 231, 0.1);
+        border-radius: 12px;
+        text-decoration: none;
+        color: var(--text);
+        transition: var(--transition);
+    }
+
+    .quick-link:hover {
+        background: rgba(108, 92, 231, 0.2);
+        transform: translateY(-5px);
+    }
+
+    .quick-link i {
+        font-size: 24px;
+        margin-bottom: 10px;
+        color: var(--primary);
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .table th,
+    .table td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .table th {
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .btn-sm {
+        padding: 5px 10px;
+        font-size: 12px;
+    }
+
+    @media (max-width: 768px) {
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .quick-links {
+            justify-content: center;
+        }
+    }
+</style>
+
+<!-- Include Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize Financial Chart
+        const financialCtx = document.getElementById('financialChart').getContext('2d');
+        const financialChart = new Chart(financialCtx, {
+            type: 'line',
+            data: {
+                labels: <%- JSON.stringify(chartData.months) %>,
+                datasets: [
+                    {
+                        label: 'Income',
+                        data: <%- JSON.stringify(chartData.incomeData) %>,
+                        borderColor: 'rgba(0, 184, 148, 1)',
+                        backgroundColor: 'rgba(0, 184, 148, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Expenses',
+                        data: <%- JSON.stringify(chartData.expenseData) %>,
+                        borderColor: 'rgba(214, 48, 49, 1)',
+                        backgroundColor: 'rgba(214, 48, 49, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            color: getComputedStyle(document.documentElement).getPropertyValue('--text')
+                        }
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: getComputedStyle(document.documentElement).getPropertyValue('--text-light')
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: getComputedStyle(document.documentElement).getPropertyValue('--text-light')
+                        }
+                    }
+                }
+            }
+        });
+
+        // Initialize Categories Chart
+        const categoriesCtx = document.getElementById('categoriesChart').getContext('2d');
+        const categoriesChart = new Chart(categoriesCtx, {
+            type: 'doughnut',
+            data: {
+                labels: <%- JSON.stringify(expensesByCategory.map(cat => cat._id)) %>,
+                datasets: [{
+                    data: <%- JSON.stringify(expensesByCategory.map(cat => cat.total)) %>,
+                    backgroundColor: [
+                        'rgba(108, 92, 231, 0.8)',
+                        'rgba(0, 184, 148, 0.8)',
+                        'rgba(253, 203, 110, 0.8)',
+                        'rgba(9, 132, 227, 0.8)',
+                        'rgba(214, 48, 49, 0.8)'
+                    ],
+                    borderColor: 'rgba(0, 0, 0, 0.1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            color: getComputedStyle(document.documentElement).getPropertyValue('--text')
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.raw || 0;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = Math.round((value / total) * 100);
+                                return `${label}: $${value.toFixed(2)} (${percentage}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Toggle user status
+        const toggleStatusBtns = document.querySelectorAll('.toggle-status');
+
+        toggleStatusBtns.forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const userId = this.getAttribute('data-user-id');
+
+                try {
+                    const response = await fetch(`/admin/users/${userId}/status`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        showToast(data.message, 'success');
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 2000);
+                    } else {
+                        showToast(data.message, 'error');
+                    }
+                } catch (err) {
+                    showToast('Failed to update user status', 'error');
+                }
+            });
+        });
+
+        // Refresh dashboard data
+        const refreshBtn = document.getElementById('refreshBtn');
+
+        refreshBtn.addEventListener('click', async function() {
+            this.disabled = true;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+
+            try {
+                const response = await fetch('/admin/dashboard-data');
+                const data = await response.json();
+
+                if (data.success) {
+                    // Update counts
+                    document.getElementById('userCount').textContent = data.data.counts.users;
+                    document.getElementById('budgetCount').textContent = data.data.counts.budgets;
+                    document.getElementById('reminderCount').textContent = data.data.counts.reminders;
+
+                    // Update financials
+                    document.getElementById('totalIncome').textContent = '$' + data.data.financials.totalIncome.toFixed(2);
+                    document.getElementById('totalExpenses').textContent = '$' + data.data.financials.totalExpenses.toFixed(2);
+
+                    const balanceElement = document.getElementById('currentBalance');
+                    balanceElement.textContent = '$' + data.data.financials.currentBalance.toFixed(2);
+
+                    if (data.data.financials.currentBalance >= 0) {
+                        balanceElement.classList.remove('expense');
+                        balanceElement.classList.add('income');
+                    } else {
+                        balanceElement.classList.remove('income');
+                        balanceElement.classList.add('expense');
+                    }
+
+                    // Update recent users table
+                    const recentUsersTable = document.getElementById('recentUsersTable').querySelector('tbody');
+                    recentUsersTable.innerHTML = '';
+
+                    data.data.recentUsers.forEach(user => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${user.firstName} ${user.lastName}</td>
+                            <td>${user.email}</td>
+                            <td>
+                                <span class="status-badge ${user.isVerified ? 'verified' : 'unverified'}">
+                                    <i class="fas fa-${user.isVerified ? 'check-circle' : 'times-circle'}"></i>
+                                    ${user.isVerified ? 'Verified' : 'Unverified'}
+                                </span>
+                            </td>
+                            <td>${new Date(user.createdAt).toLocaleDateString()}</td>
+                            <td class="actions">
+                                <a href="/admin/users?search=${user.email}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <button class="btn btn-sm btn-warning toggle-status" data-user-id="${user._id}" data-verified="${user.isVerified}">
+                                    <i class="fas ${user.isVerified ? 'fa-user-times' : 'fa-user-check'}"></i>
+                                </button>
+                            </td>
+                        `;
+                        recentUsersTable.appendChild(row);
+                    });
+
+                    // Update activity list
+                    const activityList = document.getElementById('activityList');
+                    activityList.innerHTML = '';
+
+                    if (data.data.recentActivity.length > 0) {
+                        data.data.recentActivity.forEach(activity => {
+                            const activityItem = document.createElement('div');
+                            activityItem.className = 'activity-item';
+                            activityItem.innerHTML = `
+                                <div class="activity-icon ${activity.type === 'income' ? 'income' : 'expense'}">
+                                    <i class="fas fa-${activity.type === 'income' ? 'arrow-up' : 'arrow-down'}"></i>
+                                </div>
+                                <div class="activity-details">
+                                    <div class="activity-header">
+                                        <h4>${activity.category}</h4>
+                                        <span class="activity-amount ${activity.type === 'income' ? 'income' : 'expense'}">
+                                            ${activity.type === 'income' ? '+' : '-'}$${activity.amount.toFixed(2)}
+                                        </span>
+                                    </div>
+                                    <p class="activity-description">${activity.description || 'No description'}</p>
+                                    <div class="activity-meta">
+                                        <span class="activity-user">
+                                            <i class="fas fa-user"></i> ${activity.user ? `${activity.user.firstName} ${activity.user.lastName}` : 'Unknown User'}
+                                        </span>
+                                        <span class="activity-date">
+                                            <i class="fas fa-calendar-alt"></i> ${new Date(activity.date).toLocaleDateString()}
+                                        </span>
+                                    </div>
+                                </div>
+                            `;
+                            activityList.appendChild(activityItem);
+                        });
+                    } else {
+                        activityList.innerHTML = `
+                            <div class="empty-state">
+                                <i class="fas fa-info-circle"></i>
+                                <p>No recent activity found</p>
+                            </div>
+                        `;
+                    }
+
+                    // Update alerts
+                    const alertsContainer = document.getElementById('alertsContainer');
+                    if (alertsContainer) {
+                        alertsContainer.innerHTML = '';
+
+                        if (data.data.alerts.length > 0) {
+                            data.data.alerts.forEach(alert => {
+                                const alertElement = document.createElement('div');
+                                alertElement.className = `alert alert-${alert.type}`;
+                                alertElement.innerHTML = `
+                                    <div class="alert-content">
+                                        <i class="fas fa-${alert.type === 'warning' ? 'exclamation-triangle' : 'exclamation-circle'}"></i>
+                                        <span>${alert.message}</span>
+                                    </div>
+                                    <a href="${alert.link}" class="alert-action">View</a>
+                                `;
+                                alertsContainer.appendChild(alertElement);
+                            });
+                        }
+                    }
+
+                    showToast('Dashboard data refreshed successfully!', 'success');
+                } else {
+                    showToast('Failed to refresh dashboard data', 'error');
+                }
+            } catch (err) {
+                showToast('Failed to refresh dashboard data', 'error');
+            } finally {
+                this.disabled = false;
+                this.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh Data';
+            }
+        });
+
+        // Toast notification function
+        window.showToast = function(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastIcon = toast.querySelector('.toast-icon');
+            const toastMessage = toast.querySelector('.toast-message');
+            const toastProgress = toast.querySelector('.toast-progress');
+
+            // Set message and icon
+            toastMessage.textContent = message;
+
+            if (type === 'success') {
+                toastIcon.className = 'fas fa-check-circle toast-icon success';
+            } else {
+                toastIcon.className = 'fas fa-exclamation-circle toast-icon error';
+            }
+
+            // Show toast
+            toast.classList.add('show');
+
+            // Start progress bar
+            toastProgress.style.width = '100%';
+
+            // Hide toast after 5 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 5000);
+        };
+    });
+</script>
+
+</div>
+
+<%- include('../partials/footer', { adminPage: true, scripts: ['admin'] }) %>

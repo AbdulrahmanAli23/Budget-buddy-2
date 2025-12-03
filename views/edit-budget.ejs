@@ -1,0 +1,152 @@
+<%- include('partials/header') %>
+
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Edit Budget</h1>
+    </div>
+    
+    <div class="form-card">
+        <form action="/budget/edit/<%= budget._id %>?_method=PUT" method="POST">
+            <div class="form-group">
+                <label for="name">Budget Name</label>
+                <input type="text" id="name" name="name" class="form-control" placeholder="e.g., Monthly Groceries" required value="<%= budget.name %>">
+            </div>
+            
+            <div class="form-group">
+                <label for="amount">Amount</label>
+                <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <input type="number" id="amount" name="amount" class="form-control" placeholder="0.00" step="0.01" min="0" required value="<%= budget.amount %>">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" name="category" class="form-control" required>
+                    <option value="" disabled>Select a category</option>
+                    <option value="Housing" <%= budget.category === 'Housing' ? 'selected' : '' %>>Housing</option>
+                    <option value="Transportation" <%= budget.category === 'Transportation' ? 'selected' : '' %>>Transportation</option>
+                    <option value="Food" <%= budget.category === 'Food' ? 'selected' : '' %>>Food</option>
+                    <option value="Utilities" <%= budget.category === 'Utilities' ? 'selected' : '' %>>Utilities</option>
+                    <option value="Insurance" <%= budget.category === 'Insurance' ? 'selected' : '' %>>Insurance</option>
+                    <option value="Healthcare" <%= budget.category === 'Healthcare' ? 'selected' : '' %>>Healthcare</option>
+                    <option value="Savings" <%= budget.category === 'Savings' ? 'selected' : '' %>>Savings</option>
+                    <option value="Entertainment" <%= budget.category === 'Entertainment' ? 'selected' : '' %>>Entertainment</option>
+                    <option value="Personal" <%= budget.category === 'Personal' ? 'selected' : '' %>>Personal</option>
+                    <option value="Education" <%= budget.category === 'Education' ? 'selected' : '' %>>Education</option>
+                    <option value="Debt" <%= budget.category === 'Debt' ? 'selected' : '' %>>Debt</option>
+                    <option value="Other" <%= budget.category === 'Other' ? 'selected' : '' %>>Other</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="period">Budget Period</label>
+                <select id="period" name="period" class="form-control" required>
+                    <option value="daily" <%= budget.period === 'daily' ? 'selected' : '' %>>Daily</option>
+                    <option value="weekly" <%= budget.period === 'weekly' ? 'selected' : '' %>>Weekly</option>
+                    <option value="monthly" <%= budget.period === 'monthly' ? 'selected' : '' %>>Monthly</option>
+                    <option value="yearly" <%= budget.period === 'yearly' ? 'selected' : '' %>>Yearly</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="startDate">Start Date</label>
+                <input type="date" id="startDate" name="startDate" class="form-control" value="<%= new Date(budget.startDate).toISOString().split('T')[0] %>">
+            </div>
+            
+            <div class="form-group">
+                <label for="endDate">End Date (Optional)</label>
+                <input type="date" id="endDate" name="endDate" class="form-control" value="<%= budget.endDate ? new Date(budget.endDate).toISOString().split('T')[0] : '' %>">
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Update Budget</button>
+                <a href="/budget" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .form-container {
+        padding: 40px 0;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .form-header {
+        margin-bottom: 30px;
+    }
+    
+    .form-title {
+        font-size: 32px;
+        color: var(--text);
+    }
+    
+    .form-card {
+        background: var(--card-bg);
+        border-radius: var(--border-radius);
+        padding: 30px;
+        box-shadow: var(--shadow);
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: var(--text);
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid rgba(0,0,0,0.1);
+        border-radius: var(--border-radius);
+        font-size: 16px;
+        transition: var(--transition);
+        background: var(--card-bg);
+        color: var(--text);
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+    }
+    
+    .input-group {
+        display: flex;
+        align-items: center;
+    }
+    
+    .input-group-text {
+        padding: 12px 15px;
+        background: rgba(0,0,0,0.05);
+        border: 2px solid rgba(0,0,0,0.1);
+        border-right: none;
+        border-radius: var(--border-radius) 0 0 var(--border-radius);
+        color: var(--text);
+    }
+    
+    .input-group .form-control {
+        border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    }
+    
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+    }
+    
+    @media (max-width: 576px) {
+        .form-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<%- include('partials/footer') %>

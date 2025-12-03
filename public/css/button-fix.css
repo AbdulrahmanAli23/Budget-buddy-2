@@ -1,0 +1,131 @@
+/**
+ * Button Fix CSS for Budget Buddy
+ * 
+ * This CSS file contains enhanced styles for the theme toggle and sidebar collapse buttons
+ * to ensure they work correctly and have improved visual feedback.
+ */
+
+/* Theme Toggle Button Enhancements */
+.theme-toggle {
+    width: 50px;
+    height: 25px;
+    background: rgba(108, 92, 231, 0.3);
+    border-radius: 20px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 10;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.theme-toggle:hover {
+    background: rgba(108, 92, 231, 0.5);
+}
+
+.theme-toggle:active {
+    transform: scale(0.95);
+}
+
+.theme-toggle::before {
+    content: "";
+    position: absolute;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: var(--primary);
+    top: 3px;
+    left: 3px;
+    transition: transform 0.3s ease, background-color 0.3s ease;
+    z-index: 2;
+}
+
+[data-theme="light"] .theme-toggle::before {
+    transform: translateX(25px);
+}
+
+/* Add sun and moon icons for better visual feedback */
+.theme-toggle::after {
+    content: "☀️";
+    position: absolute;
+    right: 7px;
+    top: 3px;
+    font-size: 14px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+[data-theme="light"] .theme-toggle::after {
+    content: "🌙";
+    left: 7px;
+    right: auto;
+    opacity: 0.7;
+}
+
+/* Sidebar Toggle Button Enhancements */
+.toggle-btn {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 15px;
+    border-radius: 12px;
+    background: rgba(108, 92, 231, 0.2);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 10;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.toggle-btn:hover {
+    background: rgba(108, 92, 231, 0.3);
+}
+
+.toggle-btn:active {
+    transform: scale(0.98);
+}
+
+.toggle-icon {
+    font-size: 20px;
+    color: var(--primary);
+    transition: transform 0.3s ease;
+}
+
+.sidebar.collapsed .toggle-btn .toggle-icon {
+    transform: rotate(180deg);
+}
+
+/* Ensure the menu text is visible */
+.toggle-btn .menu-text {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--primary);
+    transition: opacity 0.3s ease;
+}
+
+/* Mobile Optimizations */
+@media (max-width: 576px) {
+    .toggle-btn {
+        bottom: 70px;
+        left: 20px;
+        right: auto;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        justify-content: center;
+        padding: 0;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+    
+    .toggle-btn .menu-text {
+        display: none;
+    }
+    
+    .toggle-icon {
+        margin: 0;
+    }
+}

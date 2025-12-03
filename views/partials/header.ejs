@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="<%= language === 'ar' ? 'ar' : 'en' %>" dir="<%= language === 'ar' ? 'rtl' : 'ltr' %>" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title : 'Budget Buddy' %></title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Smart personal finance management with AI-powered insights">
+    <meta name="keywords" content="budget, finance, expense tracking, money management, savings">
+    <meta name="author" content="Budget Buddy">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    
+    <!-- Favicon and Site Icons -->
+    <link rel="icon" type="image/png" href="/images/image.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/image.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/images/image.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/image.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="/images/image.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="/images/image.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="/images/image.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="/images/image.png">
+    <link rel="apple-touch-icon" sizes="76x76" href="/images/image.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="/images/image.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="/images/image.png">
+    <link rel="apple-touch-icon" sizes="57x57" href="/images/image.png">
+    <link rel="apple-touch-icon" href="/images/image.png">
+    <meta name="msapplication-TileImage" content="/images/image.png">
+    <meta name="msapplication-TileColor" content="#6366f1">
+    <meta name="theme-color" content="#1e272e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Budget Buddy">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <!-- PWA Additional Meta Tags -->
+    <meta name="application-name" content="Budget Buddy">
+    <meta name="msapplication-config" content="/browserconfig.xml">
+    <meta name="msapplication-TileColor" content="#6366f1">
+    <meta name="msapplication-tap-highlight" content="no">
+    
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="Budget Buddy - Personal Finance Manager">
+    <meta property="og:description" content="Smart personal finance management with AI-powered insights">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="<%= typeof currentUrl !== 'undefined' ? currentUrl : 'https://budget-buddy.com' %>">
+    <meta property="og:image" content="/images/Budgeticoo.png">
+    
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Budget Buddy - Personal Finance Manager">
+    <meta name="twitter:description" content="Smart personal finance management with AI-powered insights">
+    <meta name="twitter:image" content="/images/Budgeticoo.png">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/global-styles.css">
+    <% if (typeof user !== 'undefined' && user) { %>
+        <link rel="stylesheet" href="/css/main.css">
+        <link rel="stylesheet" href="/css/button-fix.css">
+        <link rel="stylesheet" href="/css/advanced-loader.css">
+        <link rel="stylesheet" href="/css/page-loaders.css">
+        <link rel="stylesheet" href="/css/notifications.css">
+    <% } else { %>
+        <link rel="stylesheet" href="/css/index.css">
+        <link rel="stylesheet" href="/css/auth.css">
+    <% } %>
+    <% if (typeof styles !== 'undefined') { %>
+        <% styles.forEach(style => { %>
+            <link rel="stylesheet" href="/css/<%= style %>.css">
+        <% }) %>
+    <% } %>
+    <% if (typeof chartjs !== 'undefined' && chartjs) { %>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <% } %>
+    <script src="/js/main.js"></script>
+    <script src="/js/pwa.js"></script>
+    <% if (typeof user !== 'undefined' && user) { %>
+        <script src="/js/button-fix.js"></script>
+        <script src="/js/advanced-loader.js"></script>
+        <script src="/js/notifications.js"></script>
+    <% } %>
+</head>
+<body<% if (typeof user !== 'undefined' && user) { %> class="authenticated"<% } %>>
+    <!-- Page Loader -->
+    <div class="page-loader-container" id="pageLoaderContainer" style="display: none;">
+        <div class="page-loader-content">
+            <div class="page-loader-logo">
+                <img src="/images/image.png" alt="Budget Buddy Logo" class="logo-image">
+                <div class="page-loader-text">Budget Buddy</div>
+            </div>
+            <div class="page-loader-spinner">
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring"></div>
+                <div class="spinner-dot"></div>
+            </div>
+            <div class="page-loader-progress">
+                <div class="progress-bar" id="loaderProgressBar"></div>
+            </div>
+            <div class="page-loader-message" id="loaderMessage">Loading...</div>
+        </div>
+    </div>
+    <% if (typeof user !== 'undefined' && user) { %>
+        <div class="container">
+            <%
+                let path = '';
+
+                // Use the current path if it's passed from the controller
+                if (typeof currentPath !== 'undefined') {
+                    path = currentPath;
+                }
+                // Otherwise, use title-based detection
+                else if (typeof title !== 'undefined') {
+                    if (title.includes('Dashboard')) path = '/dashboard';
+                    else if (title.includes('Budget')) path = '/budget';
+                    else if (title.includes('Expense')) path = '/expenses';
+                    else if (title.includes('Analytics')) path = '/analytics';
+                    else if (title.includes('Reminder')) path = '/reminders';
+                    else if (title.includes('Profile') || title.includes('Setting')) path = '/profile';
+                }
+            %>
+            <%- include('sidebar', { path: path }) %>
+            <% locals.sidebarIncluded = true; %>
+
+            <% if (typeof skipMainContent === 'undefined' || !skipMainContent) { %>
+            <!-- Main Content -->
+            <main class="main-content">
+                <div class="header">
+                    <h1 class="page-title">
+                        <i class="fas fa-wallet logo-icon"></i>
+                        <%= typeof title !== 'undefined' ? title.split('|')[0].trim() : 'Budget Buddy' %>
+                    </h1>
+                    <div class="user-actions">
+                        <div class="theme-toggle" id="themeToggle"></div>
+                        <div class="notification-bell" id="notificationBell">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge" id="notificationBadge">0</span>
+                            <div class="notification-dropdown" id="notificationDropdown">
+                                <div class="notification-header">
+                                    <h3>Reminders</h3>
+                                    <a href="/reminders" class="view-all-link">View All</a>
+                                </div>
+                                <div class="notification-list" id="notificationList">
+                                    <div class="notification-loading">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                        <span>Loading reminders...</span>
+                                    </div>
+                                </div>
+                                <div class="notification-footer">
+                                    <a href="/reminders" class="btn btn-primary btn-sm">Manage Reminders</a>
+                                </div>
+                            </div>
+                        </div>
+                        <a href="/profile" class="user-profile">
+                            <span class="user-initial">
+                                <% if (typeof userName !== 'undefined' && userName) { %>
+                                    <%= userName.charAt(0).toUpperCase() %>
+                                <% } else { %>
+                                    U
+                                <% } %>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+
+                <% if (typeof errors !== 'undefined' && errors.length > 0) { %>
+                    <div class="alert alert-danger">
+                        <% errors.forEach(error => { %>
+                            <p><%= error.msg %></p>
+                        <% }) %>
+                    </div>
+                <% } %>
+            <% } else { %>
+                <% locals.mainContentSkipped = true; %>
+            <% } %>
+    <% } else { %>
+        <div class="welcome-container">
+            <!-- Header -->
+            <header class="header">
+                <a href="/" class="logo">
+                    <i class="fas fa-wallet logo-icon"></i>
+                    <span class="logo-text">Budget Buddy</span>
+                </a>
+
+                <div class="theme-toggle" id="themeToggle"></div>
+            </header>
+
+            <% if (typeof errors !== 'undefined' && errors.length > 0) { %>
+                <div class="alert alert-danger">
+                    <% errors.forEach(error => { %>
+                        <p><%= error.msg %></p>
+                    <% }) %>
+                </div>
+            <% } %>
+    <% } %>

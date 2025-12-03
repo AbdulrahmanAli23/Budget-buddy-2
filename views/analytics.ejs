@@ -1,0 +1,586 @@
+<%- include('partials/header', { chartjs: true }) %>
+
+<!-- Advanced Page Loader -->
+<%- include('partials/advanced-loader') %>
+
+<div class="analytics-container">
+    <!-- Date Range Filter -->
+    <div class="glass-card filter-card">
+        <div class="filter-header">
+            <h2 class="filter-title"><%= language === 'ar' ? 'تصفية البيانات' : 'Filter Data' %></h2>
+        </div>
+        <div class="filter-body">
+            <form id="filterForm" action="/analytics" method="GET">
+                <div class="filter-group">
+                    <label for="dateRange" class="form-label"><%= language === 'ar' ? 'الفترة الزمنية' : 'Date Range' %></label>
+                    <select id="dateRange" name="dateRange" class="form-input form-select">
+                        <option value="7" <%= dateRange === '7' ? 'selected' : '' %>><%= language === 'ar' ? 'آخر 7 أيام' : 'Last 7 Days' %></option>
+                        <option value="30" <%= !dateRange || dateRange === '30' ? 'selected' : '' %>><%= language === 'ar' ? 'آخر 30 يوم' : 'Last 30 Days' %></option>
+                        <option value="90" <%= dateRange === '90' ? 'selected' : '' %>><%= language === 'ar' ? 'آخر 3 شهور' : 'Last 3 Months' %></option>
+                        <option value="180" <%= dateRange === '180' ? 'selected' : '' %>><%= language === 'ar' ? 'آخر 6 شهور' : 'Last 6 Months' %></option>
+                        <option value="365" <%= dateRange === '365' ? 'selected' : '' %>><%= language === 'ar' ? 'آخر سنة' : 'Last Year' %></option>
+                        <option value="custom" <%= dateRange === 'custom' ? 'selected' : '' %>><%= language === 'ar' ? 'مخصص' : 'Custom Range' %></option>
+                    </select>
+                </div>
+                <div class="custom-date-range" id="customDateRange" style="<%= dateRange === 'custom' ? 'display: flex;' : 'display: none;' %>">
+                    <div class="filter-group">
+                        <label for="customStart" class="form-label"><%= language === 'ar' ? 'تاريخ البدء' : 'Start Date' %></label>
+                        <input type="date" id="customStart" name="customStart" class="form-input" value="<%= startDate || '' %>">
+                    </div>
+                    <div class="filter-group">
+                        <label for="customEnd" class="form-label"><%= language === 'ar' ? 'تاريخ الانتهاء' : 'End Date' %></label>
+                        <input type="date" id="customEnd" name="customEnd" class="form-input" value="<%= endDate || '' %>">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-filter"></i> <%= language === 'ar' ? 'تطبيق الفلتر' : 'Apply Filter' %>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-grid">
+        <div class="glass-card summary-card">
+            <div class="summary-icon">
+                <i class="fas fa-wallet"></i>
+            </div>
+            <div class="summary-content">
+                <h3 class="summary-title"><%= language === 'ar' ? 'إجمالي الدخل' : 'Total Income' %></h3>
+                <p class="summary-value income"><%= userCurrency.symbol %><%= typeof totalIncome !== 'undefined' ? totalIncome.toFixed(2) : '0.00' %></p>
+            </div>
+        </div>
+        <div class="glass-card summary-card">
+            <div class="summary-icon">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <div class="summary-content">
+                <h3 class="summary-title"><%= language === 'ar' ? 'إجمالي المصروفات' : 'Total Expenses' %></h3>
+                <p class="summary-value expense"><%= userCurrency.symbol %><%= typeof totalExpenses !== 'undefined' ? totalExpenses.toFixed(2) : '0.00' %></p>
+            </div>
+        </div>
+        <div class="glass-card summary-card">
+            <div class="summary-icon">
+                <i class="fas fa-piggy-bank"></i>
+            </div>
+            <div class="summary-content">
+                <h3 class="summary-title"><%= language === 'ar' ? 'المدخرات' : 'Savings' %></h3>
+                <p class="summary-value savings"><%= userCurrency.symbol %><%= typeof totalIncome !== 'undefined' && typeof totalExpenses !== 'undefined' ? (totalIncome - totalExpenses).toFixed(2) : '0.00' %></p>
+            </div>
+        </div>
+        <div class="glass-card summary-card">
+            <div class="summary-icon">
+                <i class="fas fa-percentage"></i>
+            </div>
+            <div class="summary-content">
+                <h3 class="summary-title"><%= language === 'ar' ? 'معدل الادخار' : 'Savings Rate' %></h3>
+                <p class="summary-value">
+                    <%= typeof totalIncome !== 'undefined' && typeof totalExpenses !== 'undefined' && totalIncome > 0 ?
+                        Math.round(((totalIncome - totalExpenses) / totalIncome) * 100) : 0 %>%
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid">
+        <div class="glass-card chart-card">
+            <h3 class="chart-title"><%= language === 'ar' ? 'الدخل مقابل المصروفات' : 'Income vs Expenses' %></h3>
+            <div class="chart-container">
+                <canvas id="incomeExpenseChart"></canvas>
+            </div>
+        </div>
+        <div class="glass-card chart-card">
+            <h3 class="chart-title"><%= language === 'ar' ? 'تفصيل المصروفات' : 'Expense Breakdown' %></h3>
+            <div class="chart-container">
+                <canvas id="expenseBreakdownChart"></canvas>
+            </div>
+        </div>
+        <div class="glass-card chart-card">
+            <h3 class="chart-title"><%= language === 'ar' ? 'الاتجاه الشهري' : 'Monthly Trend' %></h3>
+            <div class="chart-container">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+        <div class="glass-card chart-card">
+            <h3 class="chart-title"><%= language === 'ar' ? 'الميزانية مقابل الفعلي' : 'Budget vs Actual' %></h3>
+            <div class="chart-container">
+                <canvas id="budgetChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Spending Categories -->
+    <div class="glass-card categories-card">
+        <h3 class="categories-title"><%= language === 'ar' ? 'أعلى الفئات إنفاقًا' : 'Top Spending Categories' %></h3>
+        <div class="categories-list">
+            <% if (typeof expensesByCategory !== 'undefined' && expensesByCategory.length > 0) { %>
+                <% expensesByCategory.sort((a, b) => b.total - a.total).slice(0, 5).forEach((category, index) => { %>
+                    <div class="category-item">
+                        <div class="category-rank"><%= index + 1 %></div>
+                        <div class="category-info">
+                            <div class="category-name"><%= category._id %></div>
+                            <div class="category-bar">
+                                <div class="category-progress" style="width: <%= (category.total / expensesByCategory[0].total) * 100 %>%"></div>
+                            </div>
+                        </div>
+                        <div class="category-amount"><%= userCurrency.symbol %><%= category.total.toFixed(2) %></div>
+                    </div>
+                <% }) %>
+            <% } else { %>
+                <div class="no-data"><%= language === 'ar' ? 'لا توجد بيانات مصروفات متاحة' : 'No expense data available' %></div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Date range filter functionality
+        const dateRangeSelect = document.getElementById('dateRange');
+        const customDateRange = document.getElementById('customDateRange');
+
+        dateRangeSelect.addEventListener('change', function() {
+            if (this.value === 'custom') {
+                customDateRange.style.display = 'flex';
+            } else {
+                customDateRange.style.display = 'none';
+            }
+        });
+
+        // Set default dates for custom range if not already set
+        const today = new Date().toISOString().split('T')[0];
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        const thirtyDaysAgoStr = thirtyDaysAgo.toISOString().split('T')[0];
+
+        const customStartInput = document.getElementById('customStart');
+        const customEndInput = document.getElementById('customEnd');
+
+        if (!customStartInput.value) {
+            customStartInput.value = thirtyDaysAgoStr;
+        }
+
+        if (!customEndInput.value) {
+            customEndInput.value = today;
+        }
+
+        // Initialize charts
+        // Income vs Expenses Chart
+        const incomeExpenseCtx = document.getElementById('incomeExpenseChart').getContext('2d');
+        const incomeExpenseChart = new Chart(incomeExpenseCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Income', 'Expenses'],
+                datasets: [{
+                    label: 'Amount (<%= userCurrency.symbol %>)',
+                    data: [
+                        <%= typeof totalIncome !== 'undefined' ? totalIncome : 0 %>,
+                        <%= typeof totalExpenses !== 'undefined' ? totalExpenses : 0 %>
+                    ],
+                    backgroundColor: [
+                        'rgba(108, 92, 231, 0.7)',
+                        'rgba(225, 112, 85, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(108, 92, 231, 1)',
+                        'rgba(225, 112, 85, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: getComputedStyle(document.documentElement).getPropertyValue('--text')
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: getComputedStyle(document.documentElement).getPropertyValue('--text')
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Expense Breakdown Chart
+        const expenseBreakdownCtx = document.getElementById('expenseBreakdownChart').getContext('2d');
+        <% if (typeof expensesByCategory !== 'undefined' && expensesByCategory.length > 0) { %>
+            const categories = [<% expensesByCategory.forEach(cat => { %>'<%= cat._id %>', <% }) %>];
+            const amounts = [<% expensesByCategory.forEach(cat => { %><%= cat.total %>, <% }) %>];
+        <% } else { %>
+            const categories = ['No Data'];
+            const amounts = [100];
+        <% } %>
+
+        const expenseBreakdownChart = new Chart(expenseBreakdownCtx, {
+            type: 'doughnut',
+            data: {
+                labels: categories,
+                datasets: [{
+                    data: amounts,
+                    backgroundColor: [
+                        '#6c5ce7',
+                        '#00cec9',
+                        '#fdcb6e',
+                        '#e17055',
+                        '#74b9ff',
+                        '#55efc4',
+                        '#ff7675',
+                        '#a29bfe'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            color: getComputedStyle(document.documentElement).getPropertyValue('--text')
+                        }
+                    }
+                }
+            }
+        });
+
+        // Monthly Trend Chart
+        const trendCtx = document.getElementById('trendChart').getContext('2d');
+
+        // Get data from backend
+        const lastSixMonths = <%- JSON.stringify(chartData.months) %>;
+        const incomeData = <%- JSON.stringify(chartData.incomeData) %>;
+        const expenseData = <%- JSON.stringify(chartData.expenseData) %>;
+
+        const trendChart = new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: lastSixMonths,
+                datasets: [
+                    {
+                        label: 'Income',
+                        data: incomeData,
+                        borderColor: 'rgba(108, 92, 231, 1)',
+                        backgroundColor: 'rgba(108, 92, 231, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Expenses',
+                        data: expenseData,
+                        borderColor: 'rgba(225, 112, 85, 1)',
+                        backgroundColor: 'rgba(225, 112, 85, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: getComputedStyle(document.documentElement).getPropertyValue('--text')
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: getComputedStyle(document.documentElement).getPropertyValue('--text')
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: getComputedStyle(document.documentElement).getPropertyValue('--text')
+                        }
+                    }
+                }
+            }
+        });
+
+        // Budget vs Actual Chart
+        const budgetCtx = document.getElementById('budgetChart').getContext('2d');
+
+        // Get data from backend
+        const budgetCategories = <%- JSON.stringify(chartData.budgetLabels) %>;
+        const budgetAmounts = <%- JSON.stringify(chartData.budgetAmounts) %>;
+        const actualAmounts = <%- JSON.stringify(chartData.actualAmounts) %>;
+
+        const budgetChart = new Chart(budgetCtx, {
+            type: 'bar',
+            data: {
+                labels: budgetCategories,
+                datasets: [
+                    {
+                        label: 'Budget',
+                        data: budgetAmounts,
+                        backgroundColor: 'rgba(108, 92, 231, 0.7)',
+                        borderColor: 'rgba(108, 92, 231, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Actual',
+                        data: actualAmounts,
+                        backgroundColor: 'rgba(0, 206, 201, 0.7)',
+                        borderColor: 'rgba(0, 206, 201, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: getComputedStyle(document.documentElement).getPropertyValue('--text')
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: getComputedStyle(document.documentElement).getPropertyValue('--text')
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: getComputedStyle(document.documentElement).getPropertyValue('--text')
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+
+<style>
+    .analytics-container {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    .filter-card {
+        padding: 20px;
+    }
+
+    .filter-header {
+        margin-bottom: 20px;
+    }
+
+    .filter-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .filter-body {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        align-items: flex-end;
+    }
+
+    .filter-group {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .custom-date-range {
+        display: flex;
+        gap: 20px;
+        width: 100%;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    .summary-card {
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .summary-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: rgba(108, 92, 231, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: var(--primary);
+    }
+
+    .summary-content {
+        flex: 1;
+    }
+
+    .summary-title {
+        font-size: 16px;
+        color: var(--text);
+        opacity: 0.8;
+        margin-bottom: 5px;
+    }
+
+    .summary-value {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text);
+    }
+
+    .summary-value.income {
+        color: var(--primary);
+    }
+
+    .summary-value.expense {
+        color: #e17055;
+    }
+
+    .summary-value.savings {
+        color: #00b894;
+    }
+
+    .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 25px;
+    }
+
+    .chart-card {
+        padding: 20px;
+    }
+
+    .chart-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .chart-container {
+        height: 300px;
+        position: relative;
+    }
+
+    .categories-card {
+        padding: 20px;
+    }
+
+    .categories-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 20px;
+    }
+
+    .categories-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .category-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .category-rank {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: rgba(108, 92, 231, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    .category-info {
+        flex: 1;
+    }
+
+    .category-name {
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--text);
+        margin-bottom: 5px;
+    }
+
+    .category-bar {
+        height: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .category-progress {
+        height: 100%;
+        background: var(--primary);
+        border-radius: 4px;
+    }
+
+    .category-amount {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .no-data {
+        text-align: center;
+        padding: 20px;
+        color: var(--text);
+        opacity: 0.7;
+    }
+
+    @media (max-width: 768px) {
+        .charts-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<%- include('partials/footer') %>

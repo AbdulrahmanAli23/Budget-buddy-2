@@ -1,0 +1,988 @@
+<%- include('partials/header') %>
+
+<!-- Advanced Page Loader -->
+<%- include('partials/advanced-loader') %>
+
+<div class="reminders-container">
+    <!-- Add Reminder Form -->
+    <div class="glass-card reminder-form-card">
+        <h2 class="form-title"><i class="fas fa-bell"></i> <%= language === 'ar' ? 'إضافة تذكير جديد' : 'Add New Reminder' %></h2>
+        <form id="reminderForm">
+            <div class="form-group">
+                <label for="reminderTitle" class="form-label"><%= language === 'ar' ? 'العنوان' : 'Title' %></label>
+                <input type="text" id="reminderTitle" name="title" class="form-input" placeholder="<%= language === 'ar' ? 'مثال: دفع الإيجار' : 'e.g., Pay Rent' %>" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="reminderAmount" class="form-label"><%= language === 'ar' ? 'المبلغ (اختياري)' : 'Amount (Optional)' %></label>
+                    <div class="input-with-icon">
+                        <span class="input-icon"><%= userCurrency.symbol %></span>
+                        <input type="number" id="reminderAmount" name="amount" class="form-input with-icon" placeholder="0.00" step="0.01" min="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="reminderCategory" class="form-label"><%= language === 'ar' ? 'الفئة' : 'Category' %></label>
+                    <select id="reminderCategory" name="category" class="form-input form-select" required>
+                        <option value=""> <%= language === 'ar' ? 'اختر الفئة' : 'Select category' %> </option>
+                        <option value="Bills"><%= language === 'ar' ? 'فواتير' : 'Bills' %></option>
+                        <option value="Rent"><%= language === 'ar' ? 'إيجار' : 'Rent' %></option>
+                        <option value="Subscription"><%= language === 'ar' ? 'اشتراك' : 'Subscription' %></option>
+                        <option value="Loan"><%= language === 'ar' ? 'قرض' : 'Loan' %></option>
+                        <option value="Credit Card"><%= language === 'ar' ? 'بطاقة ائتمان' : 'Credit Card' %></option>
+                        <option value="Insurance"><%= language === 'ar' ? 'تأمين' : 'Insurance' %></option>
+                        <option value="Other"><%= language === 'ar' ? 'أخرى' : 'Other' %></option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="reminderDate" class="form-label"><%= language === 'ar' ? 'تاريخ الاستحقاق' : 'Due Date' %></label>
+                    <input type="date" id="reminderDate" name="dueDate" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="reminderTime" class="form-label"><%= language === 'ar' ? 'الوقت (اختياري)' : 'Time (Optional)' %></label>
+                    <input type="time" id="reminderTime" name="dueTime" class="form-input">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="reminderRepeat" class="form-label"><%= language === 'ar' ? 'تكرار' : 'Repeat' %></label>
+                <select id="reminderRepeat" name="repeat" class="form-input form-select">
+                    <option value="never"><%= language === 'ar' ? 'أبدًا' : 'Never' %></option>
+                    <option value="daily"><%= language === 'ar' ? 'يوميًا' : 'Daily' %></option>
+                    <option value="weekly"><%= language === 'ar' ? 'أسبوعيًا' : 'Weekly' %></option>
+                    <option value="monthly"><%= language === 'ar' ? 'شهريًا' : 'Monthly' %></option>
+                    <option value="yearly"><%= language === 'ar' ? 'سنويًا' : 'Yearly' %></option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="reminderNotes" class="form-label"><%= language === 'ar' ? 'ملاحظات (اختياري)' : 'Notes (Optional)' %></label>
+                <textarea id="reminderNotes" name="notes" class="form-input form-textarea" placeholder="<%= language === 'ar' ? 'أضف أي تفاصيل إضافية هنا' : 'Add any additional details here' %>"></textarea>
+            </div>
+            <div class="form-group notification-options">
+                <label class="form-label"><%= language === 'ar' ? 'الإشعار' : 'Notification' %></label>
+                <div class="checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="emailNotification" checked>
+                        <span class="checkbox-text"><%= language === 'ar' ? 'البريد الإلكتروني' : 'Email' %></span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="pushNotification" checked>
+                        <span class="checkbox-text"><%= language === 'ar' ? 'إشعار فوري' : 'Push Notification' %></span>
+                    </label>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> <%= language === 'ar' ? 'إضافة تذكير' : 'Add Reminder' %>
+                </button>
+                <button type="reset" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> <%= language === 'ar' ? 'إلغاء' : 'Cancel' %>
+                </button>
+            </div>
+        </form>
+
+        <!-- Toast Container -->
+        <div class="toast-container" id="toastContainer"></div>
+    </div>
+
+    <!-- Reminders List -->
+    <div class="glass-card reminders-list-card">
+        <div class="reminders-header">
+            <h2 class="reminders-title"><i class="fas fa-calendar-alt"></i> <%= language === 'ar' ? 'التذكيرات القادمة' : 'Upcoming Reminders' %></h2>
+            <div class="reminders-filter">
+                <select id="filterReminders" class="form-input form-select" onchange="window.location.href='/reminders?filter=' + this.value">
+                    <option value="all" <%= filter === 'all' ? 'selected' : '' %>><%= language === 'ar' ? 'كل التذكيرات' : 'All Reminders' %></option>
+                    <option value="today" <%= filter === 'today' ? 'selected' : '' %>><%= language === 'ar' ? 'مستحقة اليوم' : 'Due Today' %></option>
+                    <option value="week" <%= filter === 'week' ? 'selected' : '' %>><%= language === 'ar' ? 'مستحقة هذا الأسبوع' : 'Due This Week' %></option>
+                    <option value="month" <%= filter === 'month' ? 'selected' : '' %>><%= language === 'ar' ? 'مستحقة هذا الشهر' : 'Due This Month' %></option>
+                    <option value="overdue" <%= filter === 'overdue' ? 'selected' : '' %>><%= language === 'ar' ? 'متأخرة' : 'Overdue' %></option>
+                </select>
+            </div>
+        </div>
+
+        <div class="reminders-list" id="remindersList">
+            <% if (reminders && reminders.length > 0) { %>
+                <% reminders.forEach(reminder => { %>
+                    <div class="reminder-item">
+                        <div class="reminder-status <%= reminder.statusClass %>"></div>
+                        <div class="reminder-content">
+                            <div class="reminder-header">
+                                <h3 class="reminder-title"><%= reminder.title %></h3>
+                                <div class="reminder-actions">
+                                    <button class="action-btn edit-btn" data-id="<%= reminder._id %>">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="action-btn delete-btn" data-id="<%= reminder._id %>">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="reminder-details">
+                                <span class="reminder-category"><%= reminder.category %></span>
+                                <% if (reminder.amount > 0) { %>
+                                    <span class="reminder-amount"><%= userCurrency.symbol %><%= reminder.amount.toFixed(2) %></span>
+                                <% } %>
+                                <span class="reminder-date <%= reminder.statusClass === 'overdue' ? 'overdue' : (reminder.statusClass === 'today' ? 'today' : '') %>">
+                                    <%= reminder.relativeDate %>
+                                </span>
+                            </div>
+                            <% if (reminder.status !== 'completed') { %>
+                                <div class="reminder-progress">
+                                    <button class="btn btn-sm btn-primary mark-paid-btn" data-id="<%= reminder._id %>">
+                                        <i class="fas fa-check"></i> <%= language === 'ar' ? 'تم الدفع' : 'Mark as Paid' %>
+                                    </button>
+                                    <button class="btn btn-sm btn-secondary snooze-btn" data-id="<%= reminder._id %>">
+                                        <i class="fas fa-clock"></i> <%= language === 'ar' ? 'تأجيل' : 'Snooze' %>
+                                    </button>
+                                </div>
+                            <% } else { %>
+                                <div class="reminder-progress">
+                                    <span class="completed-text"><%= language === 'ar' ? 'مكتمل' : 'Completed' %></span>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } else { %>
+                <div class="no-reminders">
+                    <p><%= language === 'ar' ? 'لا توجد تذكيرات. أضف أول تذكير باستخدام النموذج.' : 'No reminders found. Add your first reminder using the form.' %></p>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<!-- Snooze Modal -->
+<div class="modal" id="snoozeModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title"><%= language === 'ar' ? 'تأجيل التذكير' : 'Snooze Reminder' %></h3>
+            <button class="modal-close"><%= language === 'ar' ? 'إغلاق' : '&times;' %></button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label for="snoozeOption" class="form-label"><%= language === 'ar' ? 'ذكرني بعد:' : 'Remind me again in:' %></label>
+                <select id="snoozeOption" class="form-input form-select">
+                    <option value="1"><%= language === 'ar' ? 'يوم واحد' : '1 day' %></option>
+                    <option value="2"><%= language === 'ar' ? 'يومان' : '2 days' %></option>
+                    <option value="3"><%= language === 'ar' ? '3 أيام' : '3 days' %></option>
+                    <option value="7"><%= language === 'ar' ? 'أسبوع' : '1 week' %></option>
+                    <option value="14"><%= language === 'ar' ? 'أسبوعان' : '2 weeks' %></option>
+                    <option value="30"><%= language === 'ar' ? 'شهر' : '1 month' %></option>
+                    <option value="custom"><%= language === 'ar' ? 'تاريخ مخصص' : 'Custom date' %></option>
+                </select>
+            </div>
+            <div class="form-group" id="customSnoozeDate" style="display: none;">
+                <label for="snoozeDateCustom" class="form-label"><%= language === 'ar' ? 'تاريخ مخصص:' : 'Custom date:' %></label>
+                <input type="date" id="snoozeDateCustom" class="form-input">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="cancelSnooze"><%= language === 'ar' ? 'إلغاء' : 'Cancel' %></button>
+            <button class="btn btn-primary" id="confirmSnooze"><%= language === 'ar' ? 'تأجيل' : 'Snooze' %></button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Reminder Modal -->
+<div class="modal" id="editReminderModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title"><%= language === 'ar' ? 'تعديل التذكير' : 'Edit Reminder' %></h3>
+            <button class="modal-close edit-modal-close"><%= language === 'ar' ? 'إغلاق' : '&times;' %></button>
+        </div>
+        <div class="modal-body">
+            <form id="editReminderForm">
+                <input type="hidden" id="editReminderId">
+                <div class="form-group">
+                    <label for="editReminderTitle" class="form-label"><%= language === 'ar' ? 'العنوان' : 'Title' %></label>
+                    <input type="text" id="editReminderTitle" name="title" class="form-input" placeholder="<%= language === 'ar' ? 'مثال: دفع الإيجار' : 'e.g., Pay Rent' %>" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editReminderAmount" class="form-label"><%= language === 'ar' ? 'المبلغ (اختياري)' : 'Amount (Optional)' %></label>
+                        <div class="input-with-icon">
+                            <span class="input-icon"><%= userCurrency.symbol %></span>
+                            <input type="number" id="editReminderAmount" name="amount" class="form-input with-icon" placeholder="0.00" step="0.01" min="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="editReminderCategory" class="form-label"><%= language === 'ar' ? 'الفئة' : 'Category' %></label>
+                        <select id="editReminderCategory" name="category" class="form-input form-select" required>
+                            <option value=""> <%= language === 'ar' ? 'اختر الفئة' : 'Select category' %> </option>
+                            <option value="Bills"><%= language === 'ar' ? 'فواتير' : 'Bills' %></option>
+                            <option value="Rent"><%= language === 'ar' ? 'إيجار' : 'Rent' %></option>
+                            <option value="Subscription"><%= language === 'ar' ? 'اشتراك' : 'Subscription' %></option>
+                            <option value="Loan"><%= language === 'ar' ? 'قرض' : 'Loan' %></option>
+                            <option value="Credit Card"><%= language === 'ar' ? 'بطاقة ائتمان' : 'Credit Card' %></option>
+                            <option value="Insurance"><%= language === 'ar' ? 'تأمين' : 'Insurance' %></option>
+                            <option value="Other"><%= language === 'ar' ? 'أخرى' : 'Other' %></option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editReminderDate" class="form-label"><%= language === 'ar' ? 'تاريخ الاستحقاق' : 'Due Date' %></label>
+                        <input type="date" id="editReminderDate" name="dueDate" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editReminderTime" class="form-label"><%= language === 'ar' ? 'الوقت (اختياري)' : 'Time (Optional)' %></label>
+                        <input type="time" id="editReminderTime" name="dueTime" class="form-input">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="editReminderRepeat" class="form-label"><%= language === 'ar' ? 'تكرار' : 'Repeat' %></label>
+                    <select id="editReminderRepeat" name="repeat" class="form-input form-select">
+                        <option value="never"><%= language === 'ar' ? 'أبدًا' : 'Never' %></option>
+                        <option value="daily"><%= language === 'ar' ? 'يوميًا' : 'Daily' %></option>
+                        <option value="weekly"><%= language === 'ar' ? 'أسبوعيًا' : 'Weekly' %></option>
+                        <option value="monthly"><%= language === 'ar' ? 'شهريًا' : 'Monthly' %></option>
+                        <option value="yearly"><%= language === 'ar' ? 'سنويًا' : 'Yearly' %></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editReminderNotes" class="form-label"><%= language === 'ar' ? 'ملاحظات (اختياري)' : 'Notes (Optional)' %></label>
+                    <textarea id="editReminderNotes" name="notes" class="form-input form-textarea" placeholder="<%= language === 'ar' ? 'أضف أي تفاصيل إضافية هنا' : 'Add any additional details here' %>"></textarea>
+                </div>
+                <div class="form-group notification-options">
+                    <label class="form-label"><%= language === 'ar' ? 'الإشعار' : 'Notification' %></label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="editReminderEmailNotification" name="emailNotification">
+                            <span class="checkbox-text"><%= language === 'ar' ? 'البريد الإلكتروني' : 'Email' %></span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="editReminderPushNotification" name="pushNotification">
+                            <span class="checkbox-text"><%= language === 'ar' ? 'إشعار فوري' : 'Push Notification' %></span>
+                        </label>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="cancelEditReminder"><%= language === 'ar' ? 'إلغاء' : 'Cancel' %></button>
+            <button class="btn btn-primary" id="saveEditReminder"><%= language === 'ar' ? 'حفظ التغييرات' : 'Save Changes' %></button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .reminders-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+    }
+
+    .reminder-form-card,
+    .reminders-list-card {
+        padding: 25px;
+    }
+
+    .form-title {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 25px;
+        color: var(--text);
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .input-with-icon {
+        position: relative;
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text);
+        opacity: 0.7;
+    }
+
+    .form-input.with-icon {
+        padding-left: 35px;
+    }
+
+    .form-textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .notification-options {
+        margin-top: 10px;
+    }
+
+    .checkbox-group {
+        display: flex;
+        gap: 20px;
+        margin-top: 10px;
+    }
+
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+    }
+
+    .checkbox-label input {
+        margin-right: 8px;
+    }
+
+    .checkbox-text {
+        color: var(--text);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 25px;
+    }
+
+    .reminders-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    .reminders-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .reminders-filter {
+        width: 200px;
+    }
+
+    .reminders-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .reminder-item {
+        display: flex;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .reminder-status {
+        width: 8px;
+    }
+
+    .reminder-status.overdue {
+        background: #e74c3c;
+    }
+
+    .reminder-status.today {
+        background: #f39c12;
+    }
+
+    .reminder-status.upcoming {
+        background: #3498db;
+    }
+
+    .reminder-status.completed {
+        background: #2ecc71;
+    }
+
+    .completed-text {
+        color: #2ecc71;
+        font-weight: 600;
+    }
+
+    .no-reminders {
+        padding: 30px;
+        text-align: center;
+        color: var(--text);
+        opacity: 0.7;
+    }
+
+    .reminder-content {
+        flex: 1;
+        padding: 15px;
+    }
+
+    .reminder-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .reminder-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .reminder-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .action-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text);
+        border: none;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .action-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .edit-btn:hover {
+        background: #3498db;
+        color: white;
+    }
+
+    .delete-btn:hover {
+        background: #e74c3c;
+        color: white;
+    }
+
+    .reminder-details {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+    }
+
+    .reminder-category {
+        background: rgba(108, 92, 231, 0.2);
+        color: var(--primary);
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 14px;
+    }
+
+    .reminder-amount {
+        color: var(--text);
+        font-weight: 600;
+    }
+
+    .reminder-date {
+        color: var(--text);
+        opacity: 0.7;
+    }
+
+    .reminder-date.overdue {
+        color: #e74c3c;
+        opacity: 1;
+    }
+
+    .reminder-date.today {
+        color: #f39c12;
+        opacity: 1;
+    }
+
+    .reminder-progress {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-sm {
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal.active {
+        display: flex;
+    }
+
+    .modal-content {
+        background: var(--card-bg);
+        border-radius: var(--border-radius);
+        width: 90%;
+        max-width: 500px;
+        box-shadow: var(--shadow);
+        animation: slideUp 0.3s ease;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .modal-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 24px;
+        color: var(--text);
+        cursor: pointer;
+        opacity: 0.7;
+        transition: var(--transition);
+    }
+
+    .modal-close:hover {
+        opacity: 1;
+    }
+
+    .modal-body {
+        padding: 20px;
+    }
+
+    .modal-footer {
+        padding: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+    }
+
+    @media (max-width: 992px) {
+        .reminders-container {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .reminder-details {
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .reminder-progress {
+            flex-direction: column;
+        }
+    }
+
+    /* Toast Styles */
+    .toast-container {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .toast {
+        background: var(--card-bg);
+        border-radius: var(--border-radius);
+        padding: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: var(--shadow);
+        animation: slideIn 0.3s ease, fadeOut 0.5s ease 3s forwards;
+        min-width: 300px;
+    }
+
+    .toast-success {
+        border-left: 4px solid #2ecc71;
+    }
+
+    .toast-error {
+        border-left: 4px solid #e74c3c;
+    }
+
+    .toast-icon {
+        font-size: 20px;
+    }
+
+    .toast-success .toast-icon {
+        color: #2ecc71;
+    }
+
+    .toast-error .toast-icon {
+        color: #e74c3c;
+    }
+
+    .toast-message {
+        flex: 1;
+        color: var(--text);
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    @keyframes fadeOut {
+        from {
+            opacity: 1;
+        }
+        to {
+            opacity: 0;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Set today's date as the default for the reminder date
+        document.getElementById('reminderDate').valueAsDate = new Date();
+
+        // Reminder form submission
+        const reminderForm = document.getElementById('reminderForm');
+        reminderForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Get form data
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData.entries());
+
+            // Send data to server
+            fetch('/reminders/add', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('Reminder added successfully', 'success');
+                    // Reset the form
+                    this.reset();
+                    document.getElementById('reminderDate').valueAsDate = new Date();
+                    // Reload page after a short delay
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    showToast(data.message || 'Error adding reminder', 'error');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                showToast('Error adding reminder', 'error');
+            });
+        });
+
+        // Mark as paid buttons
+        const markPaidButtons = document.querySelectorAll('.mark-paid-btn');
+        markPaidButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const reminderId = this.getAttribute('data-id');
+                const reminderItem = this.closest('.reminder-item');
+
+                // Send request to server
+                fetch(`/reminders/${reminderId}/paid`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Update UI
+                        reminderItem.querySelector('.reminder-status').className = 'reminder-status completed';
+                        showToast('Reminder marked as paid', 'success');
+
+                        // Disable the buttons
+                        this.disabled = true;
+                        reminderItem.querySelector('.snooze-btn').disabled = true;
+
+                        // Reload page after a short delay
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 1500);
+                    } else {
+                        showToast(data.message || 'Error marking reminder as paid', 'error');
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    showToast('Error marking reminder as paid', 'error');
+                });
+            });
+        });
+
+        // Delete buttons
+        const deleteButtons = document.querySelectorAll('.delete-btn');
+        deleteButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const reminderId = this.getAttribute('data-id');
+
+                if (confirm('Are you sure you want to delete this reminder?')) {
+                    // Send request to server
+                    fetch(`/reminders/${reminderId}`, {
+                        method: 'DELETE'
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Remove item from DOM
+                            this.closest('.reminder-item').remove();
+                            showToast('Reminder deleted', 'success');
+
+                            // If no reminders left, show message
+                            if (document.querySelectorAll('.reminder-item').length === 0) {
+                                const noReminders = document.createElement('div');
+                                noReminders.className = 'no-reminders';
+                                noReminders.innerHTML = '<p>No reminders found. Add your first reminder using the form.</p>';
+                                document.getElementById('remindersList').appendChild(noReminders);
+                            }
+                        } else {
+                            showToast(data.message || 'Error deleting reminder', 'error');
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        showToast('Error deleting reminder', 'error');
+                    });
+                }
+            });
+        });
+
+        // Snooze functionality
+        const snoozeModal = document.getElementById('snoozeModal');
+        const snoozeButtons = document.querySelectorAll('.snooze-btn');
+        const cancelSnooze = document.getElementById('cancelSnooze');
+        const confirmSnooze = document.getElementById('confirmSnooze');
+        const snoozeOption = document.getElementById('snoozeOption');
+        const customSnoozeDate = document.getElementById('customSnoozeDate');
+        let currentReminderId;
+
+        snoozeButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                currentReminderId = this.getAttribute('data-id');
+                snoozeModal.classList.add('active');
+            });
+        });
+
+        snoozeOption.addEventListener('change', function() {
+            if (this.value === 'custom') {
+                customSnoozeDate.style.display = 'block';
+            } else {
+                customSnoozeDate.style.display = 'none';
+            }
+        });
+
+        cancelSnooze.addEventListener('click', function() {
+            snoozeModal.classList.remove('active');
+        });
+
+        confirmSnooze.addEventListener('click', function() {
+            const snoozeData = {
+                snoozeOption: snoozeOption.value,
+                customDate: document.getElementById('snoozeDateCustom').value
+            };
+
+            // Send request to server
+            fetch(`/reminders/${currentReminderId}/snooze`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(snoozeData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    snoozeModal.classList.remove('active');
+                    showToast('Reminder snoozed', 'success');
+
+                    // Reload page after a short delay
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    showToast(data.message || 'Error snoozing reminder', 'error');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                showToast('Error snoozing reminder', 'error');
+            });
+        });
+
+        // Close modal when clicking outside
+        snoozeModal.addEventListener('click', function(e) {
+            if (e.target === snoozeModal) {
+                snoozeModal.classList.remove('active');
+            }
+        });
+
+        // Close modal with X button
+        const modalClose = document.querySelector('.modal-close');
+        modalClose.addEventListener('click', function() {
+            snoozeModal.classList.remove('active');
+        });
+
+        // Edit functionality
+        const editReminderModal = document.getElementById('editReminderModal');
+        const editButtons = document.querySelectorAll('.edit-btn');
+        const cancelEditReminder = document.getElementById('cancelEditReminder');
+        const saveEditReminder = document.getElementById('saveEditReminder');
+        const editModalClose = document.querySelector('.edit-modal-close');
+
+        editButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const reminderId = this.getAttribute('data-id');
+
+                // Get reminder details from server
+                fetch(`/reminders/${reminderId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            const reminder = data.reminder;
+
+                            // Fill form with reminder details
+                            document.getElementById('editReminderId').value = reminder._id;
+                            document.getElementById('editReminderTitle').value = reminder.title;
+                            document.getElementById('editReminderAmount').value = reminder.amount || '';
+                            document.getElementById('editReminderCategory').value = reminder.category;
+
+                            // Format date for input (YYYY-MM-DD)
+                            const dueDate = new Date(reminder.dueDate);
+                            const formattedDate = dueDate.toISOString().split('T')[0];
+                            document.getElementById('editReminderDate').value = formattedDate;
+
+                            document.getElementById('editReminderTime').value = reminder.dueTime || '';
+                            document.getElementById('editReminderRepeat').value = reminder.repeat || 'never';
+                            document.getElementById('editReminderNotes').value = reminder.notes || '';
+                            document.getElementById('editReminderEmailNotification').checked = reminder.emailNotification;
+                            document.getElementById('editReminderPushNotification').checked = reminder.pushNotification;
+
+                            // Show modal
+                            editReminderModal.classList.add('active');
+                        } else {
+                            showToast(data.message || 'Error getting reminder details', 'error');
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        showToast('Error getting reminder details', 'error');
+                    });
+            });
+        });
+
+        // Close edit modal
+        cancelEditReminder.addEventListener('click', function() {
+            editReminderModal.classList.remove('active');
+        });
+
+        editModalClose.addEventListener('click', function() {
+            editReminderModal.classList.remove('active');
+        });
+
+        // Close edit modal when clicking outside
+        editReminderModal.addEventListener('click', function(e) {
+            if (e.target === editReminderModal) {
+                editReminderModal.classList.remove('active');
+            }
+        });
+
+        // Save edited reminder
+        saveEditReminder.addEventListener('click', function() {
+            const reminderId = document.getElementById('editReminderId').value;
+
+            // Get form data
+            const formData = new FormData(document.getElementById('editReminderForm'));
+            const data = Object.fromEntries(formData.entries());
+
+            // Add checkbox values
+            data.emailNotification = document.getElementById('editReminderEmailNotification').checked;
+            data.pushNotification = document.getElementById('editReminderPushNotification').checked;
+
+            // Send data to server
+            fetch(`/reminders/${reminderId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    editReminderModal.classList.remove('active');
+                    showToast('Reminder updated successfully', 'success');
+
+                    // Reload page after a short delay
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    showToast(data.message || 'Error updating reminder', 'error');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                showToast('Error updating reminder', 'error');
+            });
+        });
+
+        // Function to show toast messages
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} toast-icon"></i>
+                <span class="toast-message">${message}</span>
+            `;
+
+            // Create toast container if it doesn't exist
+            let toastContainer = document.getElementById('toastContainer');
+            if (!toastContainer) {
+                toastContainer = document.createElement('div');
+                toastContainer.id = 'toastContainer';
+                toastContainer.className = 'toast-container';
+                document.body.appendChild(toastContainer);
+            }
+
+            toastContainer.appendChild(toast);
+
+            // Remove toast after animation
+            setTimeout(() => {
+                toast.remove();
+            }, 3500);
+        }
+    });
+</script>
+
+<%- include('partials/footer') %>

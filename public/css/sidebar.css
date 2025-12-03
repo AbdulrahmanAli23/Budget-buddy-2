@@ -1,0 +1,981 @@
+/* Sidebar Styles */
+.sidebar {
+  background: rgba(30, 39, 46, 0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 20px;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: fixed;
+  top: 0;
+  left: 0 !important;
+  bottom: 0;
+  width: 280px;
+  z-index: 1000;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary) transparent;
+  border-left: none !important;
+}
+
+.sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background-color: var(--primary);
+  border-radius: 3px;
+}
+
+.sidebar.collapsed {
+  width: 80px;
+  padding: 20px 10px;
+}
+
+/* Logo Styles */
+.logo {
+  display: flex;
+  align-items: center;
+  margin-bottom: 30px;
+  padding: 15px;
+  border-radius: 12px;
+  transition: var(--transition);
+  text-decoration: none;
+  color: inherit;
+  background: rgba(108, 92, 231, 0.1);
+}
+
+.logo:hover {
+  background: rgba(108, 92, 231, 0.2);
+  transform: translateY(-2px);
+}
+
+.logo-icon {
+  font-size: 24px;
+  color: var(--primary);
+  margin-right: 12px;
+  transition: var(--transition);
+}
+
+.logo-text {
+  font-size: 20px;
+  font-weight: 700;
+  background: linear-gradient(to right, var(--primary), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition: var(--transition);
+}
+
+/* Menu Styles */
+.menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.menu-item {
+  margin-bottom: 8px;
+  border-radius: 12px;
+  transition: var(--transition);
+  overflow: hidden;
+}
+
+.menu-item a {
+  display: flex;
+  align-items: center;
+  padding: 12px 15px;
+  text-decoration: none;
+  color: var(--text);
+  transition: var(--transition);
+  position: relative;
+}
+
+.menu-item a::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--primary);
+  transform: scaleY(0);
+  transition: transform 0.2s ease;
+}
+
+.menu-item:hover a::before {
+  transform: scaleY(1);
+}
+
+.menu-item:hover {
+  background: rgba(108, 92, 231, 0.1);
+}
+
+.menu-item.active {
+  background: rgba(108, 92, 231, 0.2);
+}
+
+.menu-item.active a::before {
+  transform: scaleY(1);
+}
+
+.menu-icon {
+  font-size: 18px;
+  color: var(--secondary);
+  margin-right: 12px;
+  transition: var(--transition);
+  width: 24px;
+  text-align: center;
+}
+
+.menu-text {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+/* Menu Divider */
+.menu-divider {
+  margin: 20px 0;
+  padding: 0 15px;
+  opacity: 0.7;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--primary);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 8px;
+}
+
+/* Toggle Button */
+.toggle-btn {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: rgba(108, 92, 231, 0.1);
+  cursor: pointer;
+  transition: var(--transition);
+  border: 1px solid rgba(108, 92, 231, 0.2);
+}
+
+.toggle-btn:hover {
+  background: rgba(108, 92, 231, 0.2);
+  transform: translateY(-2px);
+}
+
+.toggle-icon {
+  font-size: 18px;
+  color: var(--primary);
+  transition: transform 0.3s ease;
+}
+
+.sidebar.collapsed .toggle-icon {
+  transform: rotate(180deg);
+}
+
+/* Collapsed State */
+.sidebar.collapsed .menu-text,
+.sidebar.collapsed .logo-text {
+  display: none;
+}
+
+.sidebar.collapsed .menu-item a {
+  justify-content: center;
+  padding: 12px;
+}
+
+.sidebar.collapsed .menu-icon {
+  margin-right: 0;
+  font-size: 20px;
+}
+
+.sidebar.collapsed .toggle-btn {
+  padding: 12px;
+  justify-content: center;
+}
+
+.sidebar.collapsed .toggle-btn .menu-text {
+  display: none;
+}
+
+/* Mobile Styles */
+@media (max-width: 1024px) {
+  .sidebar {
+    width: 80px;
+    padding: 20px 10px;
+  }
+
+  .menu-text,
+  .logo-text {
+    display: none;
+  }
+
+  .menu-item a {
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .menu-icon {
+    margin-right: 0;
+    font-size: 20px;
+  }
+
+  .toggle-btn {
+    display: none;
+  }
+}
+
+@media (max-width: 576px) {
+  .sidebar {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: auto !important;
+    width: 100vw !important;
+    min-width: 100vw !important;
+    max-width: 100vw !important;
+    height: 60px !important;
+    z-index: 999999 !important;
+    background: rgba(30, 39, 46, 0.98) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3) !important;
+    overflow: hidden !important;
+    transform: none !important;
+    transition: none !important;
+    padding: 0 !important;
+    border-right: none !important;
+    border-left: none !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  .sidebar.collapsed {
+    width: 100vw !important;
+    height: 60px !important;
+  }
+
+  .logo {
+    display: none !important;
+  }
+
+  .menu {
+    display: flex !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    justify-content: space-around !important;
+    align-items: center !important;
+    list-style: none !important;
+    box-sizing: border-box !important;
+    flex: 1 !important;
+  }
+
+  .menu-item {
+    flex: 1 !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+  }
+
+  .menu-item a {
+    width: 100% !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 8px 4px !important;
+    text-decoration: none !important;
+    color: var(--text) !important;
+    transition: background-color 0.2s ease !important;
+    border-radius: 0 !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+    min-height: 44px !important;
+  }
+
+  .menu-item a::before {
+    display: none !important;
+  }
+
+  .menu-item:hover a::before,
+  .menu-item.active a::before {
+    display: none !important;
+  }
+
+  .menu-item.active a {
+    background: rgba(108, 92, 231, 0.2) !important;
+    color: var(--primary) !important;
+  }
+
+  .menu-item.active a::after {
+    content: "" !important;
+    position: absolute !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 3px !important;
+    background: var(--primary) !important;
+  }
+
+  .menu-icon {
+    font-size: 20px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
+
+  .menu-text {
+    display: none !important;
+  }
+
+  .menu-divider {
+    display: none !important;
+  }
+
+  .toggle-btn {
+    display: none !important;
+  }
+
+  .main-content {
+    padding: 20px !important;
+    padding-bottom: 80px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .container {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    grid-template-rows: 1fr auto !important;
+    min-height: 100vh !important;
+    width: 100% !important;
+    overflow-x: hidden !important;
+  }
+}
+
+/* Landscape orientation for mobile */
+@media screen and (orientation: landscape) and (max-height: 500px) and (max-width: 576px) {
+  .sidebar {
+    height: 50px !important;
+  }
+
+  .menu-item a {
+    height: 50px !important;
+    padding: 5px !important;
+  }
+
+  .menu-icon {
+    font-size: 18px !important;
+    margin: 0 !important;
+  }
+
+  .main-content {
+    padding-bottom: 60px !important;
+  }
+}
+
+/* Light Theme Adjustments */
+[data-theme="light"] .sidebar {
+  background: rgba(245, 246, 250, 0.95);
+  border-right: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="light"] .menu-item a {
+  color: var(--text);
+}
+
+[data-theme="light"] .menu-icon {
+  color: var(--primary);
+}
+
+[data-theme="light"] .menu-text {
+  color: var(--text);
+}
+
+[data-theme="light"] .menu-divider {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* Animations */
+@keyframes slideIn {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOut {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+}
+
+.sidebar {
+  animation: slideIn 0.3s ease;
+}
+
+.sidebar.collapsed {
+  animation: slideOut 0.3s ease;
+}
+
+/* Remove any forced RTL sidebar position rules */
+html[dir="rtl"] .sidebar {
+  left: unset !important;
+  right: unset !important;
+  border-left: unset !important;
+  border-right: unset !important;
+  float: unset !important;
+}
+
+html[dir="rtl"] .main-content {
+  margin-left: 0 !important;
+  margin-right: 280px !important;
+  direction: rtl !important;
+}
+
+html[dir="rtl"] .container {
+  direction: rtl !important;
+}
+
+/* Additional Mobile Fixes */
+@media (max-width: 576px) {
+  /* Ensure sidebar covers full width */
+  .sidebar {
+    min-width: 100vw !important;
+    max-width: 100vw !important;
+    left: 0 !important;
+    right: 0 !important;
+    transform: none !important;
+  }
+
+  /* Ensure menu items are properly distributed */
+  .menu {
+    flex: 1 !important;
+    display: flex !important;
+    justify-content: space-evenly !important;
+    align-items: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .menu-item {
+    flex: 1 !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .menu-item a {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 60px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-direction: column !important;
+  }
+
+  /* Ensure icons are properly sized */
+  .menu-icon {
+    font-size: 20px !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Hide any overflow */
+  .sidebar {
+    overflow: hidden !important;
+  }
+
+  /* Ensure main content doesn't overlap */
+  .main-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+    padding-bottom: 80px !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* Extra small devices */
+@media (max-width: 375px) {
+  .menu-item a {
+    padding: 10px 2px !important;
+  }
+
+  .menu-icon {
+    font-size: 18px !important;
+  }
+}
+
+/* Ensure proper behavior on orientation change */
+@media screen and (orientation: landscape) and (max-height: 500px) and (max-width: 576px) {
+  .sidebar {
+    height: 50px !important;
+  }
+
+  .menu-item a {
+    height: 50px !important;
+    min-height: 50px !important;
+    padding: 5px 2px !important;
+  }
+
+  .menu-icon {
+    font-size: 16px !important;
+  }
+
+  .main-content {
+    padding-bottom: 60px !important;
+  }
+}
+
+/* Fix for devices with notches */
+@supports (padding: max(0px)) {
+  @media (max-width: 576px) {
+    .sidebar {
+      padding-left: max(0px, env(safe-area-inset-left)) !important;
+      padding-right: max(0px, env(safe-area-inset-right)) !important;
+      padding-bottom: max(0px, env(safe-area-inset-bottom)) !important;
+    }
+
+    .main-content {
+      padding-left: max(20px, env(safe-area-inset-left) + 20px) !important;
+      padding-right: max(20px, env(safe-area-inset-right) + 20px) !important;
+    }
+  }
+}
+
+/* RTL Mobile Support */
+@media (max-width: 576px) {
+  html[dir="rtl"] .sidebar {
+    left: 0 !important;
+    right: 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  }
+
+  html[dir="rtl"] .menu {
+    direction: rtl !important;
+  }
+
+  html[dir="rtl"] .menu-item {
+    direction: rtl !important;
+  }
+
+  html[dir="rtl"] .menu-item a {
+    direction: rtl !important;
+  }
+
+  html[dir="rtl"] .main-content {
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+    direction: rtl !important;
+  }
+
+  html[dir="rtl"] .container {
+    direction: rtl !important;
+  }
+}
+
+/* RTL Landscape Support */
+@media screen and (orientation: landscape) and (max-height: 500px) and (max-width: 576px) {
+  html[dir="rtl"] .sidebar {
+    left: 0 !important;
+    right: 0 !important;
+  }
+}
+
+/* Final Mobile Optimizations */
+@media (max-width: 576px) {
+  /* Ensure viewport coverage */
+  .sidebar {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: auto !important;
+    width: 100vw !important;
+    height: 60px !important;
+    z-index: 9999 !important;
+    background: rgba(30, 39, 46, 0.98) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3) !important;
+    overflow: hidden !important;
+    transform: none !important;
+    transition: none !important;
+    padding: 0 !important;
+    border-right: none !important;
+  }
+
+  /* Ensure menu covers full width */
+  .menu {
+    display: flex !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    justify-content: space-around !important;
+    align-items: center !important;
+    list-style: none !important;
+  }
+
+  /* Ensure menu items are evenly distributed */
+  .menu-item {
+    flex: 1 !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+  }
+
+  /* Ensure links cover full area */
+  .menu-item a {
+    width: 100% !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 8px 4px !important;
+    text-decoration: none !important;
+    color: var(--text) !important;
+    transition: background-color 0.2s ease !important;
+    border-radius: 0 !important;
+    position: relative !important;
+  }
+
+  /* Active state styling */
+  .menu-item.active a {
+    background: rgba(108, 92, 231, 0.2) !important;
+    color: var(--primary) !important;
+  }
+
+  .menu-item.active a::after {
+    content: "" !important;
+    position: absolute !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 3px !important;
+    background: var(--primary) !important;
+  }
+
+  /* Icon styling */
+  .menu-icon {
+    font-size: 20px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* Hide text on mobile */
+  .menu-text {
+    display: none !important;
+  }
+
+  /* Hide logo and toggle button */
+  .logo,
+  .toggle-btn,
+  .menu-divider {
+    display: none !important;
+  }
+
+  /* Ensure main content doesn't overlap */
+  .main-content {
+    padding-bottom: 80px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Ensure container layout */
+  .container {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    grid-template-rows: 1fr auto !important;
+    min-height: 100vh !important;
+    width: 100% !important;
+    overflow-x: hidden !important;
+  }
+}
+
+/* Extra small devices */
+@media (max-width: 375px) {
+  .menu-item a {
+    padding: 6px 2px !important;
+  }
+
+  .menu-icon {
+    font-size: 18px !important;
+  }
+}
+
+/* Very small devices */
+@media (max-width: 320px) {
+  .menu-item a {
+    padding: 4px 1px !important;
+  }
+
+  .menu-icon {
+    font-size: 16px !important;
+  }
+}
+
+/* Landscape mode */
+@media screen and (orientation: landscape) and (max-height: 500px) and (max-width: 576px) {
+  .sidebar {
+    height: 50px !important;
+  }
+
+  .menu-item a {
+    padding: 4px 2px !important;
+  }
+
+  .menu-icon {
+    font-size: 16px !important;
+  }
+
+  .main-content {
+    padding-bottom: 60px !important;
+  }
+}
+
+/* Final Critical Fixes - Override Everything */
+@media (max-width: 576px) {
+  /* Force sidebar to cover full viewport */
+  .sidebar {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: auto !important;
+    width: 100vw !important;
+    min-width: 100vw !important;
+    max-width: 100vw !important;
+    height: 60px !important;
+    z-index: 999999 !important;
+    background: rgba(30, 39, 46, 0.98) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3) !important;
+    overflow: hidden !important;
+    transform: none !important;
+    transition: none !important;
+    padding: 0 !important;
+    border-right: none !important;
+    border-left: none !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  /* Force menu to cover full width */
+  .menu {
+    display: flex !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    justify-content: space-around !important;
+    align-items: center !important;
+    list-style: none !important;
+    box-sizing: border-box !important;
+    flex: 1 !important;
+  }
+
+  /* Force menu items to be evenly distributed */
+  .menu-item {
+    flex: 1 !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+  }
+
+  /* Force links to cover full area */
+  .menu-item a {
+    width: 100% !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 8px 4px !important;
+    text-decoration: none !important;
+    color: var(--text) !important;
+    transition: background-color 0.2s ease !important;
+    border-radius: 0 !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+    min-height: 44px !important;
+  }
+
+  /* Force active state styling */
+  .menu-item.active a {
+    background: rgba(108, 92, 231, 0.2) !important;
+    color: var(--primary) !important;
+  }
+
+  .menu-item.active a::after {
+    content: "" !important;
+    position: absolute !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 3px !important;
+    background: var(--primary) !important;
+  }
+
+  /* Force icon styling */
+  .menu-icon {
+    font-size: 20px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
+
+  /* Force hide text on mobile */
+  .menu-text {
+    display: none !important;
+  }
+
+  /* Force hide logo and toggle button */
+  .logo,
+  .toggle-btn,
+  .menu-divider {
+    display: none !important;
+  }
+
+  /* Force main content positioning */
+  .main-content {
+    padding: 20px !important;
+    padding-bottom: 80px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Force container layout */
+  .container {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    grid-template-rows: 1fr auto !important;
+    min-height: 100vh !important;
+    width: 100% !important;
+    overflow-x: hidden !important;
+  }
+}
+
+/* Force extra small devices */
+@media (max-width: 375px) {
+  .menu-item a {
+    padding: 6px 2px !important;
+  }
+
+  .menu-icon {
+    font-size: 18px !important;
+  }
+}
+
+/* Force very small devices */
+@media (max-width: 320px) {
+  .menu-item a {
+    padding: 4px 1px !important;
+  }
+
+  .menu-icon {
+    font-size: 16px !important;
+  }
+}
+
+/* Force landscape mode */
+@media screen and (orientation: landscape) and (max-height: 500px) and (max-width: 576px) {
+  .sidebar {
+    height: 50px !important;
+  }
+
+  .menu-item a {
+    padding: 4px 2px !important;
+    height: 50px !important;
+    min-height: 50px !important;
+  }
+
+  .menu-icon {
+    font-size: 16px !important;
+  }
+
+  .main-content {
+    padding-bottom: 60px !important;
+  }
+}

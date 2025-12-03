@@ -1,0 +1,70 @@
+<%- include('partials/header', { title: 'Budget Assistant | Budget Buddy', currentPath: '/chatbot', styles: ['chatbot'] }) %>
+
+<!-- Advanced Page Loader -->
+<%- include('partials/advanced-loader') %>
+
+            <!-- Chatbot Section -->
+            <div class="glass-card chatbot-full">
+                <div class="chatbot-info">
+                    <div class="chatbot-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="chatbot-details">
+                        <h2><%= language === 'ar' ? 'مساعد الميزانية' : 'Budget Assistant' %></h2>
+                        <p><%= language === 'ar' ? 'مستشارك المالي الشخصي' : 'Your personal financial advisor' %></p>
+                    </div>
+                    <div class="chatbot-actions">
+                        <button id="downloadPDF" title="<%= language === 'ar' ? 'تحميل المحادثة PDF' : 'Download chat as PDF' %>"><i class="fas fa-file-download"></i></button>
+                        <button id="clearChat" title="<%= language === 'ar' ? 'مسح المحادثة' : 'Clear chat' %>"><i class="fas fa-trash-alt"></i></button>
+                        <button id="toggleDarkMode" title="<%= language === 'ar' ? 'تبديل الوضع الليلي/النهاري' : 'Toggle dark/light mode' %>"><i class="fas fa-moon"></i></button>
+                    </div>
+                </div>
+
+                <div class="chatbot-messages-container" id="chatbotMessages">
+                    <div class="message bot-message">
+                        <div class="message-content">
+                            <p>👋 <%= language === 'ar' ? 'مرحبًا! أنا مساعدك المالي. هنا لمساعدتك في إدارة أموالك بشكل أفضل.' : "Hello! I'm your financial assistant. I'm here to help you manage your money better." %></p>
+                        </div>
+                        <div class="message-time">Now</div>
+                    </div>
+                    <div class="message bot-message">
+                        <div class="message-content">
+                            <p><%= language === 'ar' ? 'يمكنك سؤالي عن:' : 'You can ask me about:' %></p>
+                            <ul>
+                                <li>💰 <%= language === 'ar' ? 'نصائح الميزانية' : 'Budget tips' %></li>
+                                <li>💸 <%= language === 'ar' ? 'استراتيجيات الادخار' : 'Saving strategies' %></li>
+                                <li>📊 <%= language === 'ar' ? 'إدارة المصروفات' : 'Expense management' %></li>
+                                <li>🎯 <%= language === 'ar' ? 'الأهداف المالية' : 'Financial goals' %></li>
+                                <li>💳 <%= language === 'ar' ? 'إدارة الديون' : 'Debt management' %></li>
+                                <li>🏦 <%= language === 'ar' ? 'الاستثمار للمبتدئين' : 'Investing for beginners' %></li>
+                            </ul>
+                        </div>
+                        <div class="message-time">Now</div>
+                    </div>
+                </div>
+
+                <div class="chatbot-input-container">
+                    <div class="chatbot-input-wrapper">
+                        <input type="text" id="chatbotInput" placeholder="<%= language === 'ar' ? 'اكتب رسالتك هنا...' : 'Type your message here...' %>">
+                        <button id="sendMessage"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                    <div class="chatbot-suggestions">
+                        <button class="suggestion-btn" data-query="How do I create a monthly budget?"><%= language === 'ar' ? 'ميزانية شهرية' : 'Monthly Budget' %></button>
+                        <button class="suggestion-btn" data-query="How can I save money?"><%= language === 'ar' ? 'توفير المال' : 'Saving Money' %></button>
+                        <button class="suggestion-btn" data-query="How can I reduce expenses?"><%= language === 'ar' ? 'تقليل المصروفات' : 'Reducing Expenses' %></button>
+                        <button class="suggestion-btn" data-query="What is an emergency fund?"><%= language === 'ar' ? 'صندوق الطوارئ' : 'Emergency Fund' %></button>
+                        <button class="suggestion-btn" data-query="Tips for investing for beginners"><%= language === 'ar' ? 'نصائح الاستثمار للمبتدئين' : 'Investing for Beginners' %></button>
+                        <button class="suggestion-btn" data-query="How can I get out of debt?"><%= language === 'ar' ? 'التخلص من الديون' : 'Getting Out of Debt' %></button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+<!-- Include html2pdf.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<%- include('partials/footer', { scripts: ['page', 'chatbot'] }) %>

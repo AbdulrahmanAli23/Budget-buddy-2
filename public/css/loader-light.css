@@ -1,0 +1,35 @@
+/**
+ * Light Theme Loader Styles for Budget Buddy
+ */
+
+html[data-theme="light"] .loader-container {
+    background-color: #f5f6fa;
+}
+
+html[data-theme="light"] .loader-circle-outer {
+    border-top-color: #6c5ce7;
+}
+
+html[data-theme="light"] .loader-circle-middle {
+    border-right-color: #00cec9;
+}
+
+html[data-theme="light"] .loader-circle-inner {
+    border-bottom-color: #a29bfe;
+}
+
+html[data-theme="light"] .loader-icon {
+    color: #2d3436;
+}
+
+html[data-theme="light"] .loader-progress {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+html[data-theme="light"] .loader-progress-bar {
+    background: linear-gradient(90deg, #6c5ce7, #00cec9);
+}
+
+html[data-theme="light"] .loader-text {
+    color: #2d3436;
+}

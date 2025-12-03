@@ -1,0 +1,699 @@
+<%- include('partials/header') %>
+
+<link rel="stylesheet" href="/css/expenses-new.css">
+
+<!-- Advanced Page Loader -->
+<%- include('partials/advanced-loader') %>
+
+<div class="main-content">
+    <!-- Quick Stats -->
+    <div class="stats-summary">
+        <div class="glass-card stat-card">
+            <i class="fas fa-calendar-alt stat-icon" style="color: var(--secondary)"></i>
+            <p class="stat-value"><%= new Date().toLocaleString('default', { month: 'long' }) %> <%= new Date().getFullYear() %></p>
+            <p class="stat-label"><%= language === 'ar' ? 'الفترة الحالية' : 'Current Period' %></p>
+        </div>
+        <div class="glass-card stat-card">
+            <i class="fas fa-receipt stat-icon" style="color: var(--primary)"></i>
+            <p class="stat-value" id="totalTransactions"><%= expenses.length %></p>
+            <p class="stat-label"><%= language === 'ar' ? 'إجمالي المعاملات' : 'Total Transactions' %></p>
+        </div>
+        <div class="glass-card stat-card">
+            <i class="fas fa-arrow-up stat-icon expense-stat"></i>
+            <p class="stat-value expense-stat"><%= userCurrency.symbol %><%= totalMonthlyExpenses.toFixed(2) %></p>
+            <p class="stat-label"><%= language === 'ar' ? 'مصروفات الشهر' : 'Monthly Expenses' %></p>
+        </div>
+        <div class="glass-card stat-card">
+            <i class="fas fa-tag stat-icon" style="color: var(--accent)"></i>
+            <p class="stat-value" style="color: var(--accent)"><%= uniqueCategories.length %></p>
+            <p class="stat-label"><%= language === 'ar' ? 'الفئات' : 'Categories' %></p>
+        </div>
+    </div>
+
+    <% if (expenses.length > 0) { %>
+        <!-- Filters Section -->
+        <div class="glass-card filters-section">
+            <div class="filter-group">
+                <label class="filter-label"><%= language === 'ar' ? 'الفئة' : 'Category' %></label>
+                <select class="filter-select" id="categoryFilter">
+                    <option value="all"><%= language === 'ar' ? 'كل الفئات' : 'All Categories' %></option>
+                    <% uniqueCategories.forEach(category => { %>
+                        <option value="<%= category %>"><%= category %></option>
+                    <% }) %>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label"><%= language === 'ar' ? 'الفترة الزمنية' : 'Date Range' %></label>
+                <select class="filter-select" id="dateFilter">
+                    <option value="all" selected><%= language === 'ar' ? 'كل الأوقات' : 'All Time' %></option>
+                    <option value="today"><%= language === 'ar' ? 'اليوم' : 'Today' %></option>
+                    <option value="week"><%= language === 'ar' ? 'هذا الأسبوع' : 'This Week' %></option>
+                    <option value="month"><%= language === 'ar' ? 'هذا الشهر' : 'This Month' %></option>
+                    <option value="year"><%= language === 'ar' ? 'هذه السنة' : 'This Year' %></option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label"><%= language === 'ar' ? 'ترتيب حسب' : 'Sort By' %></label>
+                <select class="filter-select" id="sortFilter">
+                    <option value="date-desc" selected><%= language === 'ar' ? 'التاريخ (الأحدث)' : 'Date (Newest)' %></option>
+                    <option value="date-asc"><%= language === 'ar' ? 'التاريخ (الأقدم)' : 'Date (Oldest)' %></option>
+                    <option value="amount-desc"><%= language === 'ar' ? 'المبلغ (الأعلى)' : 'Amount (Highest)' %></option>
+                    <option value="amount-asc"><%= language === 'ar' ? 'المبلغ (الأقل)' : 'Amount (Lowest)' %></option>
+                </select>
+            </div>
+            <div class="filter-group" style="align-self: flex-end;">
+                <button class="btn btn-primary" id="applyFilters">
+                    <i class="fas fa-filter"></i> <%= language === 'ar' ? 'تطبيق الفلاتر' : 'Apply Filters' %>
+                </button>
+            </div>
+        </div>
+
+        <!-- Transactions Section -->
+        <div class="glass-card transactions-container">
+            <div class="section-header">
+                <h2 class="section-title"><%= language === 'ar' ? 'مصروفاتك' : 'Your Expenses' %></h2>
+                <div class="section-actions">
+                    <a href="/expenses/voice" class="btn btn-primary" style="margin-right: 10px;">
+                        <i class="fas fa-microphone"></i> <%= language === 'ar' ? 'الإدخال الصوتي' : 'Voice Input' %>
+                    </a>
+                    <a href="/expenses/add" class="btn btn-secondary">
+                        <i class="fas fa-plus"></i> <%= language === 'ar' ? 'إضافة مصروف' : 'Add Expense' %>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Desktop Table -->
+            <div class="table-responsive">
+                <table class="transactions-table">
+                    <thead>
+                        <tr>
+                            <th><%= language === 'ar' ? 'التاريخ' : 'Date' %></th>
+                            <th><%= language === 'ar' ? 'الفئة' : 'Category' %></th>
+                            <th><%= language === 'ar' ? 'الوصف' : 'Description' %></th>
+                            <th><%= language === 'ar' ? 'طريقة الدفع' : 'Payment Method' %></th>
+                            <th><%= language === 'ar' ? 'الفاتورة' : 'Invoice' %></th>
+                            <th><%= language === 'ar' ? 'المبلغ' : 'Amount' %></th>
+                            <th><%= language === 'ar' ? 'إجراءات' : 'Actions' %></th>
+                        </tr>
+                    </thead>
+                    <tbody id="expensesTableBody">
+                        <% expenses.forEach(expense => { %>
+                            <tr class="expense-row" data-category="<%= expense.category %>" data-id="<%= expense._id %>" data-date="<%= new Date(expense.date).toISOString() %>" data-amount="<%= expense.amount %>">
+                                <td><%= new Date(expense.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %></td>
+                                <td>
+                                    <div class="transaction-category">
+                                        <div class="category-icon">
+                                            <i class="fas fa-tag"></i>
+                                        </div>
+                                        <span><%= expense.category %></span>
+                                    </div>
+                                </td>
+                                <td><%= expense.description %></td>
+                                <td><%= expense.paymentMethod.charAt(0).toUpperCase() + expense.paymentMethod.slice(1) %></td>
+                                <td style="text-align:center;">
+                                    <% if (expense.image) { %>
+                                        <a href="#" class="invoice-thumb" data-img="/uploads/<%= expense.image %>">
+                                            <img src="/uploads/<%= expense.image %>" alt="Invoice" style="max-width:44px; max-height:44px; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.12); cursor:pointer; transition:transform 0.2s;" />
+                                        </a>
+                                    <% } else { %>
+                                        _
+                                    <% } %>
+                                </td>
+                                <td class="transaction-amount expense">-<%= userCurrency.symbol %><%= expense.amount.toFixed(2) %></td>
+                                <td>
+                                    <a href="/expenses/edit/<%= expense._id %>" class="action-btn edit-btn"><i class="fas fa-edit"></i></a>
+                                    <button class="action-btn delete-btn" data-id="<%= expense._id %>"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Mobile Cards -->
+            <div class="transactions-cards" id="expensesCardContainer">
+                <% expenses.forEach(expense => { %>
+                    <div class="transaction-card expense-row" data-category="<%= expense.category %>" data-id="<%= expense._id %>" data-date="<%= new Date(expense.date).toISOString() %>" data-amount="<%= expense.amount %>">
+                        <div class="transaction-card-left">
+                            <div class="category-icon">
+                                <i class="fas fa-tag"></i>
+                            </div>
+                            <div>
+                                <p><%= expense.category %></p>
+                                <p class="transaction-card-date"><%= new Date(expense.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %></p>
+                            </div>
+                        </div>
+                        <div class="transaction-card-right">
+                            <p class="transaction-amount expense">-<%= userCurrency.symbol %><%= expense.amount.toFixed(2) %></p>
+                            <p><%= expense.description %></p>
+                            <div style="margin: 8px 0; text-align:center;">
+                                <% if (expense.image) { %>
+                                    <a href="#" class="invoice-thumb" data-img="/uploads/<%= expense.image %>">
+                                        <img src="/uploads/<%= expense.image %>" alt="Invoice" style="max-width:44px; max-height:44px; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.12); cursor:pointer; transition:transform 0.2s;" />
+                                    </a>
+                                <% } else { %>
+                                    _
+                                <% } %>
+                            </div>
+                            <div style="margin-top: 5px;">
+                                <a href="/expenses/edit/<%= expense._id %>" class="action-btn edit-btn"><i class="fas fa-edit"></i></a>
+                                <button class="action-btn delete-btn" data-id="<%= expense._id %>"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination-container">
+                <div class="pagination">
+                    <button class="page-btn page-btn-prev">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="page-btn page-number active">1</button>
+                    <button class="page-btn page-number">2</button>
+                    <button class="page-btn page-number">3</button>
+                    <button class="page-btn page-btn-next">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+                <div class="pagination-info">
+                    <% if (expenses.length === 1) { %>
+                        Showing 1 of 1 expense
+                    <% } else if (expenses.length <= 12) { %>
+                        Showing 1-<%= expenses.length %> of <%= expenses.length %> expenses
+                    <% } else { %>
+                        Showing 1-12 of <%= expenses.length %> expenses
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    <% } else { %>
+        <div class="glass-card transactions-container">
+            <div class="no-data-container">
+                <div class="no-data-icon">
+                    <i class="fas fa-receipt"></i>
+                </div>
+                <h2 class="no-data-title"><%= language === 'ar' ? 'لا توجد مصروفات بعد' : 'No Expenses Yet' %></h2>
+                <p class="no-data-message"><%= language === 'ar' ? 'ابدأ بتتبع مصروفاتك بإضافة أول مصروف' : 'Start tracking your spending by adding your first expense' %></p>
+                <a href="/expenses/add" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> <%= language === 'ar' ? 'إضافة مصروف' : 'Add Expense' %>
+                </a>
+            </div>
+        </div>
+    <% } %>
+</div>
+
+<div id="invoiceModal" style="display:none; position:fixed; z-index:9999; left:0; top:0; width:100vw; height:100vh; background:rgba(30,39,46,0.85); align-items:center; justify-content:center;">
+  <span id="closeInvoiceModal" style="position:absolute; top:30px; right:40px; font-size:2.5rem; color:#fff; cursor:pointer; z-index:10001;">&times;</span>
+  <img id="modalInvoiceImg" src="" alt="Invoice" style="max-width:90vw; max-height:80vh; border-radius:12px; box-shadow:0 4px 32px rgba(0,0,0,0.25); border:4px solid #fff;" />
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Constants
+    const ITEMS_PER_PAGE = 12;
+
+    // DOM Elements
+    const categoryFilter = document.getElementById('categoryFilter');
+    const dateFilter = document.getElementById('dateFilter');
+    const sortFilter = document.getElementById('sortFilter');
+    const applyFiltersBtn = document.getElementById('applyFilters');
+    const expenseRows = document.querySelectorAll('.expense-row');
+    const paginationContainer = document.querySelector('.pagination-container');
+    const paginationInfo = document.querySelector('.pagination-info');
+    const pageButtons = document.querySelectorAll('.page-btn');
+    const prevButton = document.querySelector('.page-btn-prev');
+    const nextButton = document.querySelector('.page-btn-next');
+    const pageNumberButtons = document.querySelectorAll('.page-number');
+
+    // State
+    let currentPage = 1;
+    let filteredExpenses = Array.from(expenseRows);
+
+    // Reset filters to default values
+    if (categoryFilter) categoryFilter.value = 'all';
+    if (dateFilter) dateFilter.value = 'all';
+
+    // Initialize
+    initializePagination();
+
+    // Event Listeners
+    if (applyFiltersBtn) {
+        applyFiltersBtn.addEventListener('click', applyFilters);
+    }
+
+    // Apply filters automatically when dropdown values change
+    if (categoryFilter) {
+        categoryFilter.addEventListener('change', applyFilters);
+    }
+
+    if (dateFilter) {
+        dateFilter.addEventListener('change', applyFilters);
+    }
+
+    if (sortFilter) {
+        sortFilter.addEventListener('change', applyFilters);
+    }
+
+    if (prevButton) {
+        prevButton.addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                updatePagination();
+                updateExpensesDisplay();
+                showToast(`Page ${currentPage}`, 'success');
+            }
+        });
+    }
+
+    if (nextButton) {
+        nextButton.addEventListener('click', () => {
+            const totalPages = Math.ceil(filteredExpenses.length / ITEMS_PER_PAGE);
+            if (currentPage < totalPages) {
+                currentPage++;
+                updatePagination();
+                updateExpensesDisplay();
+                showToast(`Page ${currentPage}`, 'success');
+            }
+        });
+    }
+
+    pageNumberButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            currentPage = parseInt(button.textContent);
+            updatePagination();
+            updateExpensesDisplay();
+            showToast(`Page ${currentPage}`, 'success');
+        });
+    });
+
+    // Delete expense functionality
+    const deleteButtons = document.querySelectorAll('.delete-btn');
+    deleteButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const expenseId = this.getAttribute('data-id');
+
+            if (confirm('Are you sure you want to delete this expense?')) {
+                fetch(`/expenses/${expenseId}`, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Remove the expense row from the DOM
+                        document.querySelectorAll(`.expense-row[data-id="${expenseId}"]`).forEach(row => {
+                            row.remove();
+                        });
+
+                        // Update filtered expenses
+                        filteredExpenses = Array.from(document.querySelectorAll('.expense-row'));
+
+                        // Update stats
+                        updateStats();
+
+                        // Update pagination
+                        updatePagination();
+
+                        // Show success message
+                        showToast('Expense deleted successfully', 'success');
+
+                        // If no expenses left, reload the page
+                        if (filteredExpenses.length === 0) {
+                            window.location.reload();
+                        }
+                    } else {
+                        showToast('Error deleting expense', 'error');
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    showToast('Error deleting expense', 'error');
+                });
+            }
+        });
+    });
+
+    // Functions
+    function applyFilters() {
+        // Reset to first page
+        currentPage = 1;
+
+        // Apply the filters
+        applyDefaultFilters();
+
+        // Make sure Total Transactions stays fixed at the original count
+        updateStats();
+
+        // Show success message
+        const visibleCount = Math.min(ITEMS_PER_PAGE, filteredExpenses.length);
+
+        // Customize message based on count
+        let message;
+        if (filteredExpenses.length === 0) {
+            message = 'No expenses match your filters';
+        } else if (filteredExpenses.length === 1) {
+            message = 'Showing 1 expense';
+        } else if (visibleCount === filteredExpenses.length) {
+            message = `Showing all ${filteredExpenses.length} expenses`;
+        } else {
+            message = `Showing ${visibleCount} of ${filteredExpenses.length} expenses`;
+        }
+
+        showToast(message, 'success');
+    }
+
+    function updateExpensesDisplay() {
+        // First, hide all expense rows
+        expenseRows.forEach(row => {
+            row.style.display = 'none';
+        });
+
+        // Calculate start and end indices for current page
+        const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+        const endIndex = Math.min(startIndex + ITEMS_PER_PAGE, filteredExpenses.length);
+
+        // Get table rows and cards separately
+        const tableRows = filteredExpenses.filter(row => row.tagName.toLowerCase() === 'tr');
+        const cardRows = filteredExpenses.filter(row => row.classList.contains('transaction-card'));
+
+        // Get table body and card container
+        const tableBody = document.getElementById('expensesTableBody');
+        const cardContainer = document.getElementById('expensesCardContainer');
+
+        // Clear existing content
+        if (tableBody) tableBody.innerHTML = '';
+        if (cardContainer) cardContainer.innerHTML = '';
+
+        // Display table rows for current page
+        for (let i = startIndex; i < endIndex && i < tableRows.length; i++) {
+            const row = tableRows[i];
+            const clonedRow = row.cloneNode(true);
+            clonedRow.style.display = '';
+
+            if (tableBody) {
+                tableBody.appendChild(clonedRow);
+            }
+        }
+
+        // Display card rows for current page
+        for (let i = startIndex; i < endIndex && i < cardRows.length; i++) {
+            const card = cardRows[i];
+            const clonedCard = card.cloneNode(true);
+            clonedCard.style.display = '';
+
+            if (cardContainer) {
+                cardContainer.appendChild(clonedCard);
+            }
+        }
+
+        // Reattach event listeners for delete buttons
+        document.querySelectorAll('.delete-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const expenseId = this.getAttribute('data-id');
+
+                if (confirm('Are you sure you want to delete this expense?')) {
+                    fetch(`/expenses/${expenseId}`, {
+                        method: 'DELETE'
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Remove the expense row from the DOM
+                            document.querySelectorAll(`.expense-row[data-id="${expenseId}"]`).forEach(row => {
+                                row.remove();
+                            });
+
+                            // Update filtered expenses
+                            filteredExpenses = Array.from(document.querySelectorAll('.expense-row:not([style*="display: none"])'));
+
+                            // Update pagination first
+                            updatePagination();
+
+                            // Make sure Total Transactions stays fixed at the original count
+                            updateStats();
+
+                            // Show success message
+                            showToast('Expense deleted successfully', 'success');
+
+                            // If no expenses left, reload the page
+                            if (filteredExpenses.length === 0) {
+                                window.location.reload();
+                            }
+                        } else {
+                            showToast('Error deleting expense', 'error');
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        showToast('Error deleting expense', 'error');
+                    });
+                }
+            });
+        });
+    }
+
+    function updatePagination() {
+        // Calculate total pages
+        const totalPages = Math.ceil(filteredExpenses.length / ITEMS_PER_PAGE);
+
+        // Ensure current page is valid
+        if (currentPage > totalPages && totalPages > 0) {
+            currentPage = totalPages;
+        }
+
+        // Update pagination info
+        if (paginationInfo) {
+            if (filteredExpenses.length > 0) {
+                const startItem = (currentPage - 1) * ITEMS_PER_PAGE + 1;
+                const endItem = Math.min(startItem + ITEMS_PER_PAGE - 1, filteredExpenses.length);
+                const totalExpenses = filteredExpenses.length; // Use the filtered count
+
+                // If there's only one item, show "Showing 1 of 1 expenses"
+                if (totalExpenses === 1) {
+                    paginationInfo.textContent = `Showing 1 of 1 expense`;
+                }
+                // If start and end are the same, show "Showing X of Y expenses"
+                else if (startItem === endItem) {
+                    paginationInfo.textContent = `Showing ${startItem} of ${totalExpenses} expenses`;
+                }
+                // Otherwise show the normal range "Showing X-Y of Z expenses"
+                else {
+                    paginationInfo.textContent = `Showing ${startItem}-${endItem} of ${totalExpenses} expenses`;
+                }
+            } else {
+                paginationInfo.textContent = 'No expenses to display';
+            }
+        }
+
+        // Hide pagination if no pages
+        if (paginationContainer) {
+            paginationContainer.style.display = totalPages > 0 ? '' : 'none';
+        }
+
+        // Update page number buttons
+        pageNumberButtons.forEach(button => {
+            button.style.display = 'none';
+        });
+
+        // Determine which page buttons to show
+        if (totalPages <= 3) {
+            // Show all pages
+            for (let i = 0; i < totalPages; i++) {
+                if (i < pageNumberButtons.length) {
+                    pageNumberButtons[i].style.display = '';
+                    pageNumberButtons[i].textContent = i + 1;
+                    pageNumberButtons[i].classList.toggle('active', i + 1 === currentPage);
+                }
+            }
+        } else {
+            // Show current page and neighbors
+            let startPage = Math.max(1, currentPage - 1);
+            let endPage = Math.min(totalPages, startPage + 2);
+
+            // Adjust if at the end
+            if (endPage === totalPages) {
+                startPage = Math.max(1, endPage - 2);
+            }
+
+            for (let i = 0; i < 3; i++) {
+                if (i < pageNumberButtons.length) {
+                    const pageNum = startPage + i;
+                    if (pageNum <= totalPages) {
+                        pageNumberButtons[i].style.display = '';
+                        pageNumberButtons[i].textContent = pageNum;
+                        pageNumberButtons[i].classList.toggle('active', pageNum === currentPage);
+                    }
+                }
+            }
+        }
+
+        // Update prev/next buttons
+        if (prevButton) {
+            prevButton.classList.toggle('disabled', currentPage === 1);
+        }
+
+        if (nextButton) {
+            nextButton.classList.toggle('disabled', currentPage >= totalPages);
+        }
+    }
+
+    function initializePagination() {
+        // Apply default filters and sorting
+        applyDefaultFilters();
+    }
+
+    function applyDefaultFilters() {
+        // Ensure category filter is set to "All Categories" by default
+        if (categoryFilter && categoryFilter.value !== 'all') {
+            categoryFilter.value = 'all';
+        }
+
+        // Get default filter values
+        const selectedCategory = 'all'; // Always start with all categories
+        const selectedDate = dateFilter ? dateFilter.value : 'all';
+        const selectedSort = sortFilter ? sortFilter.value : 'date-desc';
+
+        // Initialize filtered expenses with all expenses
+        filteredExpenses = Array.from(expenseRows);
+
+        // Make sure Total Transactions stays fixed at the original count
+        updateStats();
+
+        // Apply category filter if selected
+        if (selectedCategory !== 'all') {
+            filteredExpenses = filteredExpenses.filter(row => {
+                return row.getAttribute('data-category') === selectedCategory;
+            });
+        }
+
+        // Apply date filter if selected
+        if (selectedDate !== 'all') {
+            filteredExpenses = filteredExpenses.filter(row => {
+                const rowDate = new Date(row.getAttribute('data-date'));
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                const startOfWeek = new Date(today);
+                startOfWeek.setDate(today.getDate() - today.getDay()); // Start of current week (Sunday)
+
+                const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1); // Start of current month
+
+                const startOfYear = new Date(today.getFullYear(), 0, 1); // Start of current year
+
+                switch (selectedDate) {
+                    case 'today':
+                        return rowDate.toDateString() === today.toDateString();
+                    case 'week':
+                        return rowDate >= startOfWeek;
+                    case 'month':
+                        return rowDate >= startOfMonth;
+                    case 'year':
+                        return rowDate >= startOfYear;
+                    default:
+                        return true;
+                }
+            });
+        }
+
+        // Apply sorting
+        filteredExpenses.sort((a, b) => {
+            switch (selectedSort) {
+                case 'date-desc':
+                    return new Date(b.getAttribute('data-date')) - new Date(a.getAttribute('data-date'));
+                case 'date-asc':
+                    return new Date(a.getAttribute('data-date')) - new Date(b.getAttribute('data-date'));
+                case 'amount-desc':
+                    return parseFloat(b.getAttribute('data-amount')) - parseFloat(a.getAttribute('data-amount'));
+                case 'amount-asc':
+                    return parseFloat(a.getAttribute('data-amount')) - parseFloat(b.getAttribute('data-amount'));
+                default:
+                    return 0;
+            }
+        });
+
+        // Update pagination
+        updatePagination();
+
+        // Update the display
+        updateExpensesDisplay();
+
+        // Update stats
+        updateStats();
+    }
+
+    function updateStats() {
+        // Total Transactions should always show the total count from the server
+        const totalTransactionsStat = document.getElementById('totalTransactions');
+        if (totalTransactionsStat) {
+            // Set the fixed total count from the server
+            totalTransactionsStat.textContent = '<%= expenses.length %>';
+        }
+
+        // Do NOT update Monthly Expenses as it's calculated on the server
+        // The Monthly Expenses stat should remain unchanged
+    }
+
+    function showToast(message, type = 'success') {
+        // Create toast container if it doesn't exist
+        let toastContainer = document.querySelector('.toast-container');
+
+        if (!toastContainer) {
+            toastContainer = document.createElement('div');
+            toastContainer.className = 'toast-container';
+            document.body.appendChild(toastContainer);
+        }
+
+        // Create toast element
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+
+        // Add icon based on type
+        const icon = type === 'success' ? 'check-circle' : 'exclamation-circle';
+
+        // Set toast content
+        toast.innerHTML = `
+            <div class="toast-icon">
+                <i class="fas fa-${icon}"></i>
+            </div>
+            <div class="toast-message">${message}</div>
+        `;
+
+        // Add toast to container
+        toastContainer.appendChild(toast);
+
+        // Remove toast after 3 seconds
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => {
+                toast.remove();
+            }, 300);
+        }, 3000);
+    }
+
+    document.querySelectorAll('.invoice-thumb').forEach(function(link) {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            var imgSrc = this.getAttribute('data-img');
+            var modal = document.getElementById('invoiceModal');
+            var modalImg = document.getElementById('modalInvoiceImg');
+            modalImg.src = imgSrc;
+            modal.style.display = 'flex';
+        });
+    });
+
+    document.getElementById('closeInvoiceModal').onclick = function() {
+        document.getElementById('invoiceModal').style.display = 'none';
+        document.getElementById('modalInvoiceImg').src = '';
+    };
+
+    document.getElementById('invoiceModal').onclick = function(e) {
+        if (e.target === this) {
+            this.style.display = 'none';
+            document.getElementById('modalInvoiceImg').src = '';
+        }
+    };
+});
+</script>
+
+<%- include('partials/footer') %>

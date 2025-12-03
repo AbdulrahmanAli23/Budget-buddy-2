@@ -1,0 +1,416 @@
+<%- include('partials/header') %>
+
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Edit Expense</h1>
+    </div>
+
+    <div class="form-card">
+        <form action="/expenses/edit/<%= expense._id %>?_method=PUT" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="description">Description</label>
+                <input type="text" id="description" name="description" class="form-control" placeholder="e.g., Grocery shopping" required value="<%= expense.description %>">
+            </div>
+
+            <div class="form-group">
+                <label for="amount">Amount</label>
+                <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <input type="number" id="amount" name="amount" class="form-control" placeholder="0.00" step="0.01" min="0" required value="<%= expense.amount %>">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" name="category" class="form-control" required>
+                    <option value="" disabled>Select a category</option>
+                    <option value="Housing" <%= expense.category === 'Housing' ? 'selected' : '' %>>Housing</option>
+                    <option value="Transportation" <%= expense.category === 'Transportation' ? 'selected' : '' %>>Transportation</option>
+                    <option value="Food" <%= expense.category === 'Food' ? 'selected' : '' %>>Food</option>
+                    <option value="Utilities" <%= expense.category === 'Utilities' ? 'selected' : '' %>>Utilities</option>
+                    <option value="Insurance" <%= expense.category === 'Insurance' ? 'selected' : '' %>>Insurance</option>
+                    <option value="Healthcare" <%= expense.category === 'Healthcare' ? 'selected' : '' %>>Healthcare</option>
+                    <option value="Entertainment" <%= expense.category === 'Entertainment' ? 'selected' : '' %>>Entertainment</option>
+                    <option value="Personal" <%= expense.category === 'Personal' ? 'selected' : '' %>>Personal</option>
+                    <option value="Education" <%= expense.category === 'Education' ? 'selected' : '' %>>Education</option>
+                    <option value="Debt" <%= expense.category === 'Debt' ? 'selected' : '' %>>Debt</option>
+                    <option value="Other" <%= expense.category === 'Other' ? 'selected' : '' %>>Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="date">Date</label>
+                <input type="date" id="date" name="date" class="form-control" value="<%= new Date(expense.date).toISOString().split('T')[0] %>">
+            </div>
+
+            <div class="form-group">
+                <label for="paymentMethod">Payment Method</label>
+                <select id="paymentMethod" name="paymentMethod" class="form-control" required>
+                    <option value="cash" <%= expense.paymentMethod === 'cash' ? 'selected' : '' %>>Cash</option>
+                    <option value="credit card" <%= expense.paymentMethod === 'credit card' ? 'selected' : '' %>>Credit Card</option>
+                    <option value="debit card" <%= expense.paymentMethod === 'debit card' ? 'selected' : '' %>>Debit Card</option>
+                    <option value="bank transfer" <%= expense.paymentMethod === 'bank transfer' ? 'selected' : '' %>>Bank Transfer</option>
+                    <option value="other" <%= expense.paymentMethod === 'other' ? 'selected' : '' %>>Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="image">Invoice Image (Optional)</label>
+                <div class="image-upload-container">
+                    <div class="file-input-wrapper">
+                        <label for="image" class="file-input-label">
+                            <i class="fas fa-camera"></i>
+                            <span id="file-name">Choose Invoice Image</span>
+                        </label>
+                        <input type="file" id="image" name="image" class="form-control" accept="image/*" style="display: none;" onchange="handleImageSelect(this)">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check"></i> Update Expense
+                    </button>
+                </div>
+                <div id="image-preview" class="image-preview" style="display: none;">
+                    <img id="preview-img" src="" alt="Preview" />
+                </div>
+                <div id="analysis-loading" class="analysis-loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <span>Analyzing image...</span>
+                </div>
+                <% if (expense.image) { %>
+                  <div style="margin-top:10px;">
+                    <p style="color: var(--text); margin-bottom: 8px;">Current Image:</p>
+                    <img src="/uploads/<%= expense.image %>" alt="Invoice Image" style="max-width: 200px; max-height: 200px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);" />
+                  </div>
+                <% } %>
+            </div>
+
+            <div class="form-actions">
+                <a href="/expenses" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function handleImageSelect(input) {
+    const file = input.files[0];
+    const fileName = document.getElementById('file-name');
+    const imagePreview = document.getElementById('image-preview');
+    const previewImg = document.getElementById('preview-img');
+
+    if (file) {
+        fileName.textContent = file.name;
+
+        // Show image preview
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            previewImg.src = e.target.result;
+            imagePreview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+
+        // Automatically analyze the image
+        analyzeImage();
+    } else {
+        fileName.textContent = 'Choose Invoice Image';
+        imagePreview.style.display = 'none';
+    }
+}
+
+async function analyzeImage() {
+    const imageInput = document.getElementById('image');
+    const analysisLoading = document.getElementById('analysis-loading');
+
+    if (!imageInput.files[0]) {
+        return;
+    }
+
+    // Show loading
+    analysisLoading.style.display = 'flex';
+
+    try {
+        const formData = new FormData();
+        formData.append('image', imageInput.files[0]);
+
+        const response = await fetch('/expenses/analyze-image', {
+            method: 'POST',
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            // Fill form fields with extracted data
+            const data = result.data;
+            
+            if (data.amount) {
+                document.getElementById('amount').value = data.amount;
+            }
+            
+            if (data.date) {
+                document.getElementById('date').value = data.date;
+            }
+            
+            if (data.category) {
+                document.getElementById('category').value = data.category;
+            }
+            
+            if (data.description) {
+                document.getElementById('description').value = data.description;
+            }
+
+            showToast('Image analysis completed successfully!', 'success');
+        } else {
+            showToast(result.message || 'Image analysis failed', 'error');
+        }
+    } catch (error) {
+        console.error('Error analyzing image:', error);
+        showToast('An error occurred while analyzing the image', 'error');
+    } finally {
+        // Hide loading
+        analysisLoading.style.display = 'none';
+    }
+}
+
+function showToast(message, type = 'info') {
+    // Create toast element
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.textContent = message;
+    
+    // Add styles
+    toast.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 12px 20px;
+        border-radius: 8px;
+        color: white;
+        font-weight: 500;
+        z-index: 10000;
+        animation: slideIn 0.3s ease;
+        max-width: 300px;
+    `;
+
+    // Set background color based on type
+    if (type === 'success') {
+        toast.style.backgroundColor = '#28a745';
+    } else if (type === 'error') {
+        toast.style.backgroundColor = '#dc3545';
+    } else {
+        toast.style.backgroundColor = '#17a2b8';
+    }
+
+    // Add to page
+    document.body.appendChild(toast);
+
+    // Remove after 3 seconds
+    setTimeout(() => {
+        toast.style.animation = 'slideOut 0.3s ease';
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.parentNode.removeChild(toast);
+            }
+        }, 300);
+    }, 3000);
+}
+
+// Add CSS animations
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+    
+    @keyframes slideOut {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+    }
+`;
+document.head.appendChild(style);
+</script>
+
+<!-- PWA Script -->
+<script src="/js/pwa.js"></script>
+
+<style>
+    .form-container {
+        padding: 40px 0;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .form-header {
+        margin-bottom: 30px;
+    }
+
+    .form-title {
+        font-size: 32px;
+        color: var(--text);
+    }
+
+    .form-card {
+        background: var(--card-bg);
+        border-radius: var(--border-radius);
+        padding: 30px;
+        box-shadow: var(--shadow);
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: var(--text);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid rgba(0,0,0,0.1);
+        border-radius: var(--border-radius);
+        font-size: 16px;
+        transition: var(--transition);
+        background: var(--card-bg);
+        color: var(--text);
+    }
+
+    select.form-control {
+        background-color: var(--card-bg);
+        color: var(--text);
+        border: 1px solid rgba(108, 92, 231, 0.3);
+    }
+
+    select.form-control option {
+        background-color: var(--bg);
+        color: var(--text);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+    }
+
+    .input-group {
+        display: flex;
+        align-items: center;
+    }
+
+    .input-group-text {
+        padding: 12px 15px;
+        background: rgba(0,0,0,0.05);
+        border: 2px solid rgba(0,0,0,0.1);
+        border-right: none;
+        border-radius: var(--border-radius) 0 0 var(--border-radius);
+        color: var(--text);
+    }
+
+    .input-group .form-control {
+        border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    }
+
+    .image-upload-container {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .file-input-wrapper {
+        flex: 1;
+    }
+
+    .file-input-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 15px;
+        background: var(--card-bg);
+        border: 2px solid rgba(0,0,0,0.1);
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        transition: var(--transition);
+        color: var(--text);
+    }
+
+    .file-input-label:hover {
+        border-color: var(--primary);
+        background: rgba(108, 92, 231, 0.05);
+    }
+
+    .file-input-label i {
+        color: var(--primary);
+    }
+
+    .image-preview {
+        margin-top: 15px;
+        text-align: center;
+    }
+
+    .image-preview img {
+        max-width: 200px;
+        max-height: 200px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .analysis-loading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 10px;
+        padding: 10px;
+        background: rgba(108, 92, 231, 0.1);
+        border-radius: var(--border-radius);
+        color: var(--primary);
+    }
+
+    .spinner {
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(108, 92, 231, 0.3);
+        border-top: 2px solid var(--primary);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    @media (max-width: 576px) {
+        .form-actions {
+            flex-direction: column;
+        }
+        
+        .image-upload-container {
+            flex-direction: column;
+            align-items: stretch;
+        }
+    }
+</style>
+
+<%- include('partials/footer') %>

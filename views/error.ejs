@@ -1,0 +1,49 @@
+<%- include('partials/header') %>
+
+<div class="error-container">
+    <div class="error-content">
+        <div class="error-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h1 class="error-title"><%= title %></h1>
+        <p class="error-message"><%= message %></p>
+        <a href="/" class="btn btn-primary">
+            <i class="fas fa-home"></i> Go Home
+        </a>
+    </div>
+</div>
+
+<style>
+    .error-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 70vh;
+        padding: 40px 20px;
+    }
+    
+    .error-content {
+        text-align: center;
+        max-width: 500px;
+    }
+    
+    .error-icon {
+        font-size: 80px;
+        color: var(--danger-color, #dc3545);
+        margin-bottom: 20px;
+    }
+    
+    .error-title {
+        font-size: 32px;
+        margin-bottom: 15px;
+        color: var(--text);
+    }
+    
+    .error-message {
+        font-size: 18px;
+        color: var(--text-light);
+        margin-bottom: 30px;
+    }
+</style>
+
+<%- include('partials/footer') %>

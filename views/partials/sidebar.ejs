@@ -1,0 +1,117 @@
+<!-- Sidebar -->
+<aside class="sidebar">
+    <a href="/" class="logo">
+        <i class="fas fa-wallet logo-icon"></i>
+        <span class="logo-text">Budget Buddy</span>
+    </a>
+    <ul class="menu">
+        <li class="menu-item <%= path === '/dashboard' ? 'active' : '' %>">
+            <a href="/dashboard">
+                <i class="fas fa-home menu-icon"></i>
+                <span class="menu-text">
+                    <%= language==='ar' ? 'لوحة التحكم' : 'Dashboard' %>
+                </span>
+            </a>
+        </li>
+        <li class="menu-item <%= path === '/budget' ? 'active' : '' %>">
+            <a href="/budget">
+                <i class="fas fa-exchange-alt menu-icon"></i>
+                <span class="menu-text">
+                    <%= language==='ar' ? 'الميزانيات' : 'Budgets' %>
+                </span>
+            </a>
+        </li>
+        <li class="menu-item <%= path === '/expenses' ? 'active' : '' %>">
+            <a href="/expenses">
+                <i class="fas fa-receipt menu-icon"></i>
+                <span class="menu-text">
+                    <%= language==='ar' ? 'المصروفات' : 'Expenses' %>
+                </span>
+            </a>
+        </li>
+        <li class="menu-item <%= path === '/expenses/voice' ? 'active' : '' %>">
+            <a href="/expenses/voice">
+                <i class="fas fa-microphone menu-icon"></i>
+                <span class="menu-text">
+                    <%= language==='ar' ? 'الإدخال الصوتي' : 'Voice Input' %>
+                </span>
+            </a>
+        </li>
+        <li class="menu-item <%= path === '/analytics' ? 'active' : '' %>">
+            <a href="/analytics">
+                <i class="fas fa-chart-pie menu-icon"></i>
+                <span class="menu-text">
+                    <%= language==='ar' ? 'تحليلات' : 'Analytics' %>
+                </span>
+            </a>
+        </li>
+        <li class="menu-item <%= path === '/reminders' ? 'active' : '' %>">
+            <a href="/reminders">
+                <i class="fas fa-bell menu-icon"></i>
+                <span class="menu-text">
+                    <%= language==='ar' ? 'التذكيرات' : 'Reminders' %>
+                </span>
+            </a>
+        </li>
+        <li class="menu-item <%= path === '/chatbot' ? 'active' : '' %>">
+            <a href="/chatbot">
+                <i class="fas fa-robot menu-icon"></i>
+                <span class="menu-text">
+                    <%= language==='ar' ? 'مساعد الميزانية' : 'Budget Assistant' %>
+                </span>
+            </a>
+        </li>
+        <li class="menu-item <%= path === '/challenges' ? 'active' : '' %>">
+            <a href="/challenges">
+                <i class="fas fa-bolt menu-icon"></i>
+                <span class="menu-text">
+                    <%= language==='ar' ? 'التحديات' : 'Challenges' %>
+                </span>
+            </a>
+        </li>
+        <li class="menu-item <%= path === '/profile' ? 'active' : '' %>">
+            <a href="/profile">
+                <i class="fas fa-cog menu-icon"></i>
+                <span class="menu-text">
+                    <%= language==='ar' ? 'الإعدادات' : 'Settings' %>
+                </span>
+            </a>
+        </li>
+
+        <% if (locals.isAdmin) { %>
+            <li class="menu-divider">
+                <span class="menu-text">
+                    <%= language==='ar' ? 'الإدارة' : 'Admin' %>
+                </span>
+            </li>
+            <li class="menu-item <%= path === '/admin' ? 'active' : '' %>">
+                <a href="/admin">
+                    <i class="fas fa-tachometer-alt menu-icon"></i>
+                    <span class="menu-text">
+                        <%= language==='ar' ? 'لوحة تحكم الإدارة' : 'Admin Dashboard' %>
+                    </span>
+                </a>
+            </li>
+            <li class="menu-item <%= path === '/admin/analytics' ? 'active' : '' %>">
+                <a href="/admin/analytics">
+                    <i class="fas fa-chart-line menu-icon"></i>
+                    <span class="menu-text">
+                        <%= language==='ar' ? 'تحليلات الإدارة' : 'Admin Analytics' %>
+                    </span>
+                </a>
+            </li>
+            <li class="menu-item <%= path === '/admin/users' ? 'active' : '' %>">
+                <a href="/admin/users">
+                    <i class="fas fa-users-cog menu-icon"></i>
+                    <span class="menu-text">
+                        <%= language==='ar' ? 'إدارة المستخدمين' : 'User Management' %>
+                    </span>
+                </a>
+            </li>
+            <% } %>
+    </ul>
+    <div class="toggle-btn" id="sidebarToggleBtn">
+        <i class="fas fa-chevron-left toggle-icon"></i>
+        <span class="menu-text">Collapse</span>
+    </div>
+</aside>

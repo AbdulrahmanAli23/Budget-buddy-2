@@ -1,0 +1,348 @@
+<%- include('partials/header', { title: language==='ar' ? 'التحديات' : 'Challenges' , currentPath: '/challenges' ,
+    styles: ['global-styles', 'challenges' ] }) %>
+
+    <div class="challenges-container">
+        <!-- Header Section -->
+        <div class="challenges-header animate-on-scroll">
+            <div class="header-content">
+                <div class="header-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="header-text">
+                    <h1>
+                        <%= language==='ar' ? 'تحدياتك المالية' : 'Your Financial Challenges' %>
+                    </h1>
+                    <p>
+                        <%= language==='ar' ? 'حقق أهدافك المالية من خلال التحديات المثيرة'
+                            : 'Achieve your financial goals through exciting challenges' %>
+                    </p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary btn-large" onclick="showAddChallengeModal()">
+                        <i class="fas fa-plus-circle"></i>
+                        <span><%= language==='ar' ? 'تحدي جديد' : 'New Challenge' %></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="stats-section">
+            <div class="stat-card animate-on-scroll" style="animation-delay: 0.1s;">
+                <div class="stat-icon">
+                    <i class="fas fa-fire"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="activeCount">
+                        <%= challenges.filter(c=> c.status === 'active').length %>
+                    </h3>
+                    <p>
+                        <%= language==='ar' ? 'تحديات نشطة' : 'Active Challenges' %>
+                    </p>
+                </div>
+                <div class="stat-progress">
+                    <div class="stat-progress-bar">
+                        <div class="stat-progress-fill" style="width: <%= Math.min(100, (challenges.filter(c=> c.status === 'active').length / Math.max(challenges.length, 1)) * 100) %>%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card animate-on-scroll" style="animation-delay: 0.2s;">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="completedCount">
+                        <%= challenges.filter(c=> c.status === 'completed').length %>
+                    </h3>
+                    <p>
+                        <%= language==='ar' ? 'مكتملة' : 'Completed' %>
+                    </p>
+                </div>
+                <div class="stat-progress">
+                    <div class="stat-progress-bar">
+                        <div class="stat-progress-fill" style="width: <%= Math.min(100, (challenges.filter(c=> c.status === 'completed').length / Math.max(challenges.length, 1)) * 100) %>%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card animate-on-scroll" style="animation-delay: 0.3s;">
+                <div class="stat-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="avgProgress">
+                        <%= Math.round(challenges.reduce((sum, c)=> sum + c.progress, 0) / Math.max(challenges.length, 1)) %>%
+                    </h3>
+                    <p>
+                        <%= language==='ar' ? 'متوسط التقدم' : 'Avg Progress' %>
+                    </p>
+                </div>
+                <div class="stat-progress">
+                    <div class="stat-progress-bar">
+                        <div class="stat-progress-fill" style="width: <%= Math.round(challenges.reduce((sum, c)=> sum + c.progress, 0) / Math.max(challenges.length, 1)) %>%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Challenges List -->
+        <div class="challenges-content">
+            <div class="challenges-list" id="challengesContainer">
+                <% if (challenges.length===0) { %>
+                    <div class="empty-state animate-on-scroll">
+                        <div class="empty-icon">
+                            <i class="fas fa-plus-circle"></i>
+                        </div>
+                        <h3>
+                            <%= language==='ar' ? 'لا يوجد تحديات بعد' : 'No challenges yet' %>
+                        </h3>
+                        <p>
+                            <%= language==='ar' ? 'ابدأ تحديًا جديدًا لتحقيق أهدافك المالية!'
+                                : 'Start a new challenge to achieve your financial goals!' %>
+                        </p>
+                        <div class="empty-actions">
+                            <button class="btn btn-primary" onclick="showAddChallengeModal()">
+                                <i class="fas fa-plus"></i>
+                                <%= language==='ar' ? 'إنشاء تحدي جديد' : 'Create New Challenge' %>
+                            </button>
+                            <div class="template-suggestions">
+                                <h4><%= language==='ar' ? 'اقتراحات سريعة:' : 'Quick Suggestions:' %></h4>
+                                <div class="template-buttons">
+                                    <button class="btn btn-outline" onclick="applyTemplate('savings')">
+                                        <i class="fas fa-piggy-bank"></i>
+                                        <%= language==='ar' ? 'توفير شهري' : 'Monthly Savings' %>
+                                    </button>
+                                    <button class="btn btn-outline" onclick="applyTemplate('spending')">
+                                        <i class="fas fa-chart-line-down"></i>
+                                        <%= language==='ar' ? 'تقليل مصروفات' : 'Reduce Spending' %>
+                                    </button>
+                                    <button class="btn btn-outline" onclick="applyTemplate('emergency')">
+                                        <i class="fas fa-shield-halved"></i>
+                                        <%= language==='ar' ? 'صندوق طوارئ' : 'Emergency Fund' %>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <% } else { %>
+                        <% challenges.forEach(function(challenge, index) { %>
+                            <div class="challenge-card animate-on-scroll challenge-<%= challenge.status %>"
+                                style="animation-delay: <%= index * 0.1 %>s; --challenge-color: <%= challenge.color %>;"
+                                data-challenge-id="<%= challenge._id %>">
+                                <div class="challenge-header">
+                                    <div class="challenge-icon">
+                                        <i class="<%= challenge.icon %>"></i>
+                                    </div>
+                                    <div class="challenge-status-badge <%= challenge.status %>">
+                                        <i class="fas fa-<%= challenge.status === 'active' ? 'play' : (challenge.status === 'completed' ? 'check-circle' : 'xmark-circle') %>"></i>
+                                        <span>
+                                            <%= challenge.status==='active' ? (language==='ar' ? 'نشط' : 'Active' ) :
+                                                (challenge.status==='completed' ? (language==='ar' ? 'مكتمل'
+                                                : 'Completed' ) : (language==='ar' ? 'منتهي' : 'Failed' )) %>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="challenge-content">
+                                    <h3 class="challenge-title">
+                                        <%= challenge.title %>
+                                    </h3>
+                                    <div class="challenge-type">
+                                        <i class="fas fa-<%= challenge.type === 'saving' ? 'piggy-bank' : 'chart-line-down' %>"></i>
+                                        <span>
+                                            <%= challenge.type==='saving' ? (language==='ar' ? 'توفير' : 'Saving' ) :
+                                                (challenge.type==='spending_reduction' ? (language==='ar' ? 'تقليل مصروفات' : 'Spending Reduction' ) :
+                                                (language==='ar' ? 'تحدي آخر' : 'Other Challenge' )) %>
+                                        </span>
+                                    </div>
+                                    <div class="challenge-details">
+                                        <div class="detail-item">
+                                            <i class="fas fa-bullseye"></i>
+                                            <span>
+                                                <%= language==='ar' ? 'الهدف:' : 'Target:' %> <strong>
+                                                        <%= challenge.targetAmount %>
+                                                            <%= language==='ar' ? 'جنيه' : 'EGP' %>
+                                                    </strong>
+                                            </span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <i class="fas fa-calendar-days"></i>
+                                            <span>
+                                                <%= language==='ar' ? 'المدة:' : 'Duration:' %> <strong>
+                                                        <%= challenge.duration %>
+                                                            <%= language==='ar' ? 'يوم' : 'days' %>
+                                                    </strong>
+                                            </span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <i class="fas fa-clock"></i>
+                                            <span>
+                                                <%= language==='ar' ? 'المتبقي:' : 'Remaining:' %> <strong>
+                                                        <%= Math.max(0, Math.ceil((new Date(challenge.endDate) - new
+                                                            Date()) / (1000 * 60 * 60 * 24))) %>
+                                                            <%= language==='ar' ? 'يوم' : 'days' %>
+                                                    </strong>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="progress-section">
+                                        <div class="progress-header">
+                                            <span>
+                                                <%= language==='ar' ? 'التقدم:' : 'Progress:' %>
+                                            </span>
+                                            <span class="progress-percentage">
+                                                <%= challenge.progress %>%
+                                            </span>
+                                        </div>
+                                        <div class="progress-bar">
+                                            <div class="progress-fill"
+                                                style="width: <%= challenge.progress %>%; background: linear-gradient(90deg, var(--challenge-color, <%= challenge.color %>) 60%, rgba(255,255,255,0.3) 100%);">
+                                            </div>
+                                        </div>
+                                        <div class="progress-amount">
+                                            <span>
+                                                <%= challenge.currentAmount %> / <%= challenge.targetAmount %>
+                                                        <%= language==='ar' ? 'جنيه' : 'EGP' %>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <% if (challenge.status==='active' ) { %>
+                                        <div class="progress-form">
+                                            <div class="input-group">
+                                                <input type="number" id="amount-<%= challenge._id %>" min="1"
+                                                    step="0.01"
+                                                    placeholder="<%= language === 'ar' ? 'أضف تقدم (جنيه)' : 'Add progress (EGP)' %>" />
+                                                <button type="button" class="btn-update"
+                                                    onclick="updateProgress('<%= challenge._id %>')">
+                                                    <i class="fas fa-arrow-up"></i>
+                                                    <span>
+                                                        <%= language==='ar' ? 'تحديث' : 'Update' %>
+                                                    </span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <% } %>
+                                </div>
+                            </div>
+                            <% }) %>
+                                <% } %>
+            </div>
+
+            <!-- Add Challenge Button -->
+            <% if (challenges.length > 0) { %>
+                <div class="add-challenge-section animate-on-scroll" style="animation-delay: 0.5s;">
+                    <button class="btn btn-primary btn-large" onclick="showAddChallengeModal()">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>
+                            <%= language==='ar' ? 'إضافة تحدي جديد' : 'Add New Challenge' %>
+                        </span>
+                    </button>
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Add Challenge Modal -->
+    <div id="addChallengeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>
+                    <i class="fas fa-plus-circle"></i>
+                    <%= language==='ar' ? 'إضافة تحدي جديد' : 'Add New Challenge' %>
+                </h2>
+                <button class="close-modal">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="addChallengeForm">
+                    <div class="form-group">
+                        <label for="challengeTitle">
+                            <i class="fas fa-tag"></i>
+                            <%= language==='ar' ? 'عنوان التحدي' : 'Challenge Title' %>
+                        </label>
+                        <input type="text" id="challengeTitle" name="title" required
+                            placeholder="<%= language==='ar' ? 'مثال: توفير للعطلة' : 'Example: Vacation Savings' %>">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="challengeType">
+                            <i class="fas fa-layer-group"></i>
+                            <%= language==='ar' ? 'نوع التحدي' : 'Challenge Type' %>
+                        </label>
+                        <select id="challengeType" name="type" required>
+                            <option value=""><%= language==='ar' ? 'اختر النوع' : 'Select Type' %></option>
+                            <option value="saving"><%= language==='ar' ? 'توفير' : 'Saving' %></option>
+                            <option value="spending_reduction"><%= language==='ar' ? 'تقليل مصروفات' : 'Spending Reduction' %></option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="targetAmount">
+                                <i class="fas fa-bullseye"></i>
+                                <%= language==='ar' ? 'المبلغ المستهدف' : 'Target Amount' %>
+                            </label>
+                            <input type="number" id="targetAmount" name="targetAmount" min="1" step="0.01" required
+                                placeholder="<%= language==='ar' ? 'مثال: 1000' : 'Example: 1000' %>">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="duration">
+                                <i class="fas fa-calendar-days"></i>
+                                <%= language==='ar' ? 'المدة (بالأيام)' : 'Duration (Days)' %>
+                            </label>
+                            <input type="number" id="duration" name="duration" min="1" required
+                                placeholder="<%= language==='ar' ? 'مثال: 30' : 'Example: 30' %>">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="challengeColor">
+                                <i class="fas fa-palette"></i>
+                                <%= language==='ar' ? 'لون التحدي' : 'Challenge Color' %>
+                            </label>
+                            <input type="color" id="challengeColor" name="color" value="#4CAF50"
+                                onchange="updateColorPreview(this.value)">
+                            <div class="color-preview" id="colorPreview"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="challengeIcon">
+                                <i class="fas fa-icons"></i>
+                                <%= language==='ar' ? 'أيقونة التحدي' : 'Challenge Icon' %>
+                            </label>
+                            <select id="challengeIcon" name="icon" onchange="updateIconPreview(this.value)">
+                                <option value="fas fa-trophy"><%= language==='ar' ? 'كأس' : 'Trophy' %></option>
+                                <option value="fas fa-piggy-bank"><%= language==='ar' ? 'حصالة' : 'Piggy Bank' %></option>
+                                <option value="fas fa-chart-line"><%= language==='ar' ? 'رسم بياني' : 'Chart' %></option>
+                                <option value="fas fa-shield-halved"><%= language==='ar' ? 'درع' : 'Shield' %></option>
+                                <option value="fas fa-plane"><%= language==='ar' ? 'طائرة' : 'Plane' %></option>
+                                <option value="fas fa-house"><%= language==='ar' ? 'منزل' : 'Home' %></option>
+                                <option value="fas fa-car"><%= language==='ar' ? 'سيارة' : 'Car' %></option>
+                                <option value="fas fa-graduation-cap"><%= language==='ar' ? 'تخرج' : 'Graduation' %></option>
+                            </select>
+                            <div class="icon-preview" id="iconPreview">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeAllModals()">
+                            <i class="fas fa-xmark"></i>
+                            <%= language==='ar' ? 'إلغاء' : 'Cancel' %>
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check"></i>
+                            <%= language==='ar' ? 'إضافة التحدي' : 'Add Challenge' %>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Container -->
+    <div id="messageContainer"></div>
+
+    <%- include('partials/footer', { scripts: ['challenges'] }) %>

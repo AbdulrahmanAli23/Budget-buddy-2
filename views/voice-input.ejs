@@ -1,0 +1,103 @@
+<%- include('partials/header') %>
+
+<link rel="stylesheet" href="/css/voice-input.css">
+
+<div class="voice-input-container">
+    <div class="voice-input-card">
+        <!-- Language Selector -->
+        <div class="language-selector">
+            <label for="languageSelect">Language:</label>
+            <select id="languageSelect" class="language-select">
+                <option value="auto">Auto Detect</option>
+                <option value="en">English</option>
+                <option value="ar">العربية</option>
+            </select>
+        </div>
+
+        <!-- Press and Hold Voice Button -->
+        <div class="voice-button-container">
+            <button id="voiceRecordBtn" class="voice-record-btn">
+                <div class="voice-btn-content">
+                    <i class="fas fa-microphone"></i>
+                    <span class="voice-btn-text">Press and Hold to Record</span>
+                </div>
+            </button>
+        </div>
+
+        <!-- Live Transcription Display -->
+        <div id="transcription" class="transcription-display" style="display: none;">
+            <div class="transcription-label">Live Transcription:</div>
+            <div class="transcription-text"></div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div id="voiceLoading" class="voice-loading">
+            <div class="spinner"></div>
+            <p>Analyzing your speech...</p>
+        </div>
+    </div>
+
+    <!-- Voice Transactions Table -->
+    <div class="voice-transactions-section">
+        <div class="section-header">
+            <h2>Voice Transactions</h2>
+            <button id="refreshVoiceTransactions" class="refresh-btn">
+                <i class="fas fa-sync-alt"></i>
+                Refresh
+            </button>
+        </div>
+        
+        <div class="voice-transactions-table-container">
+            <table class="voice-transactions-table">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="voiceTransactionsTableBody">
+                    <!-- Transactions will be loaded here -->
+                </tbody>
+            </table>
+            
+            <!-- Pagination Controls -->
+            <div class="pagination-controls" id="paginationControls" style="display: none;">
+                <div class="pagination-info">
+                    <span id="paginationInfo">Showing 0 of 0 transactions</span>
+                </div>
+                <div class="pagination-buttons">
+                    <button id="prevPageBtn" class="pagination-btn" disabled>
+                        <i class="fas fa-chevron-left"></i>
+                        Previous
+                    </button>
+                    <span class="page-numbers">
+                        <span id="currentPage">1</span> of <span id="totalPages">1</span>
+                    </span>
+                    <button id="nextPageBtn" class="pagination-btn" disabled>
+                        Next
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="noVoiceTransactions" class="no-transactions" style="display: none;">
+                <i class="fas fa-microphone-slash"></i>
+                <p>No voice transactions yet</p>
+                <p>Start recording to create your first voice transaction!</p>
+            </div>
+            
+            <div id="voiceTransactionsLoading" class="loading-transactions">
+                <div class="spinner"></div>
+                <p>Loading voice transactions...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/js/voice-input.js"></script>
+
+<%- include('partials/footer') %> 

@@ -1,0 +1,350 @@
+<%- include('partials/header') %>
+
+<!-- Advanced Page Loader -->
+<%- include('partials/advanced-loader') %>
+
+<div class="budgets-container">
+    <div class="budgets-header">
+
+        <a href="/budget/add" class="btn btn-primary">
+            <i class="fas fa-plus"></i> <%= language === 'ar' ? 'إضافة ميزانية' : 'Add Budget' %>
+        </a>
+    </div>
+
+    <% if (budgets.length > 0) { %>
+        <div class="budgets-grid">
+            <% budgets.forEach(budget => { 
+                /* Calculate budget usage */
+                const usage = budget.usage || 0;
+                const usagePercentage = Math.min((usage / budget.amount) * 100, 100);
+                const isOverBudget = usage > budget.amount;
+                const remainingAmount = Math.max(budget.amount - usage, 0);
+            %>
+                <div class="budget-card">
+                    <div class="budget-header">
+                        <h2 class="budget-title"><%= budget.name %></h2>
+                        <div class="budget-actions">
+                            <a href="/budget/edit/<%= budget._id %>" class="action-btn">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button class="action-btn delete-btn" data-id="<%= budget._id %>">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="budget-amount">
+                        <div class="total-amount"><%= userCurrency && userCurrency.symbol ? userCurrency.symbol : '$' %><%= budget.amount.toFixed(2) %></div>
+                        <div class="remaining-amount <%= isOverBudget ? 'over-budget' : '' %>">
+                            <%= language === 'ar' ? 'المتبقي:' : 'Remaining:' %> <%= userCurrency && userCurrency.symbol ? userCurrency.symbol : '$' %><%= remainingAmount.toFixed(2) %>
+                        </div>
+                    </div>
+
+                    <div class="budget-details">
+                        <div class="budget-detail">
+                            <span class="detail-label"><%= language === 'ar' ? 'الفئة:' : 'Category:' %></span>
+                            <span class="detail-value"><%= budget.category %></span>
+                        </div>
+                        <div class="budget-detail">
+                            <span class="detail-label"><%= language === 'ar' ? 'الفترة:' : 'Period:' %></span>
+                            <span class="detail-value"><%= budget.period.charAt(0).toUpperCase() + budget.period.slice(1) %></span>
+                        </div>
+                        <div class="budget-detail">
+                            <span class="detail-label"><%= language === 'ar' ? 'تاريخ البدء:' : 'Start Date:' %></span>
+                            <span class="detail-value"><%= new Date(budget.startDate).toLocaleDateString() %></span>
+                        </div>
+                        <% if (budget.endDate) { %>
+                            <div class="budget-detail">
+                                <span class="detail-label"><%= language === 'ar' ? 'تاريخ الانتهاء:' : 'End Date:' %></span>
+                                <span class="detail-value"><%= new Date(budget.endDate).toLocaleDateString() %></span>
+                            </div>
+                        <% } %>
+                    </div>
+
+                    <div class="budget-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill <%= isOverBudget ? 'over-budget' : (usagePercentage >= 50 ? 'warning' : '') %>"
+                                 style="width: <%= usagePercentage %>%;"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span class="usage-amount"><%= userCurrency && userCurrency.symbol ? userCurrency.symbol : '$' %><%= usage.toFixed(2) %> <%= language === 'ar' ? 'تم استخدامهم' : 'used' %></span>
+                            <span class="usage-percentage">(<%= usagePercentage.toFixed(1) %>%)</span>
+                        </div>
+
+                        <% if (usagePercentage >= 100) { %>
+                            <div class="budget-alert budget-alert-danger">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <%= language === 'ar' ? 'تم تجاوز الميزانية بمقدار' : 'Budget exceeded by' %> <%= userCurrency && userCurrency.symbol ? userCurrency.symbol : '$' %><%= (usage - budget.amount).toFixed(2) %>
+                            </div>
+                        <% } else if (usagePercentage >= 50) { %>
+                            <div class="budget-alert budget-alert-warning">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <%= language === 'ar' ? 'لقد استخدمت' : "You've used" %> <%= usagePercentage.toFixed(1) %>% <%= language === 'ar' ? 'من ميزانيتك' : 'of your budget' %>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    <% } else { %>
+        <div class="no-data-container">
+            <div class="no-data-icon">
+                <i class="fas fa-piggy-bank"></i>
+            </div>
+            <h2 class="no-data-title"><%= language === 'ar' ? 'لا توجد ميزانيات بعد' : 'No Budgets Yet' %></h2>
+            <p class="no-data-message"><%= language === 'ar' ? 'أنشئ أول ميزانية لتبدأ في تتبع أموالك' : 'Create your first budget to start tracking your finances' %></p>
+            <a href="/budget/add" class="btn btn-primary">
+                <i class="fas fa-plus"></i> <%= language === 'ar' ? 'إنشاء ميزانية' : 'Create Budget' %>
+            </a>
+        </div>
+    <% } %>
+</div>
+
+<style>
+    .budgets-container {
+        padding: 40px 0;
+    }
+
+    .budgets-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .budgets-title {
+        font-size: 32px;
+        color: var(--text);
+    }
+
+    .budgets-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 25px;
+    }
+
+    .budget-card {
+        background: var(--card-bg);
+        border-radius: var(--border-radius);
+        padding: 25px;
+        box-shadow: var(--shadow);
+        transition: var(--transition);
+    }
+
+    .budget-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    .budget-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .budget-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text);
+    }
+
+    .budget-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .action-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0,0,0,0.05);
+        color: var(--text-light);
+        border: none;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .action-btn:hover {
+        background: var(--primary);
+        color: white;
+    }
+
+    .delete-btn:hover {
+        background: #dc3545;
+    }
+
+    .budget-amount {
+        margin-bottom: 20px;
+    }
+
+    .total-amount {
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--primary);
+    }
+
+    .remaining-amount {
+        font-size: 16px;
+        color: var(--text-light);
+        margin-top: 5px;
+    }
+
+    .remaining-amount.over-budget {
+        color: #dc3545;
+    }
+
+    .budget-details {
+        margin-bottom: 20px;
+    }
+
+    .budget-detail {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+
+    .detail-label {
+        color: var(--text-light);
+        font-weight: 500;
+    }
+
+    .detail-value {
+        color: var(--text);
+        font-weight: 600;
+    }
+
+    .budget-progress {
+        margin-top: 15px;
+    }
+
+    .progress-bar {
+        height: 8px;
+        background: rgba(0,0,0,0.1);
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 5px;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: var(--primary);
+        border-radius: 4px;
+        transition: width 0.3s ease;
+    }
+
+    .progress-fill.over-budget {
+        background: #dc3545;
+    }
+
+    .progress-fill.warning {
+        background: #ff9800;
+    }
+
+    .progress-text {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        color: var(--text-light);
+    }
+
+    .usage-amount {
+        font-weight: 600;
+    }
+
+    .usage-percentage {
+        color: var(--text-light);
+    }
+
+    .no-data-container {
+        text-align: center;
+        padding: 60px 20px;
+        background: var(--card-bg);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+    }
+
+    .no-data-icon {
+        font-size: 60px;
+        color: var(--primary-light);
+        margin-bottom: 20px;
+    }
+
+    .no-data-title {
+        font-size: 24px;
+        margin-bottom: 10px;
+        color: var(--text);
+    }
+
+    .no-data-message {
+        font-size: 16px;
+        color: var(--text-light);
+        margin-bottom: 30px;
+    }
+
+    @media (max-width: 768px) {
+        .budgets-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .budgets-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Delete budget functionality
+        const deleteButtons = document.querySelectorAll('.delete-btn');
+
+        deleteButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const budgetId = this.getAttribute('data-id');
+
+                if (confirm('Are you sure you want to delete this budget?')) {
+                    fetch(`/budget/${budgetId}`, {
+                        method: 'DELETE'
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Remove the budget card from the DOM
+                            this.closest('.budget-card').remove();
+
+                            // If no budgets left, show the no data container
+                            if (document.querySelectorAll('.budget-card').length === 0) {
+                                const budgetsGrid = document.querySelector('.budgets-grid');
+                                budgetsGrid.innerHTML = `
+                                    <div class="no-data-container">
+                                        <div class="no-data-icon">
+                                            <i class="fas fa-piggy-bank"></i>
+                                        </div>
+                                        <h2 class="no-data-title">No Budgets Yet</h2>
+                                        <p class="no-data-message">Create your first budget to start tracking your finances</p>
+                                        <a href="/budget/add" class="btn btn-primary">
+                                            <i class="fas fa-plus"></i> Create Budget
+                                        </a>
+                                    </div>
+                                `;
+                            }
+                        } else {
+                            alert('Error deleting budget: ' + (data.message || 'Unknown error'));
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        alert('Error deleting budget. Please try again.');
+                    });
+                }
+            });
+        });
+    });
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,272 @@
+<%- include('partials/header') %>
+
+<link rel="stylesheet" href="/css/page.css">
+<link rel="stylesheet" href="/css/dashboard-chat.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="dashboard-container">
+<div class="dashboard-grid">
+    <div class="glass-card summary-card income">
+        <p class="summary-title">Total Income</p>
+        <p class="summary-amount">$<%= typeof totalIncome !== 'undefined' ? totalIncome.toFixed(2) : '0.00' %></p>
+    </div>
+    <div class="glass-card summary-card expenses">
+        <p class="summary-title">Total Expenses</p>
+        <p class="summary-amount">$<%= typeof totalExpenses !== 'undefined' ? totalExpenses.toFixed(2) : '0.00' %></p>
+    </div>
+    <div class="glass-card summary-card balance">
+        <p class="summary-title">Current Balance</p>
+        <p class="summary-amount">$<%= typeof totalIncome !== 'undefined' && typeof totalExpenses !== 'undefined' ? (totalIncome - totalExpenses).toFixed(2) : '0.00' %></p>
+    </div>
+    <div class="glass-card chart-container">
+        <canvas id="expenseChart"></canvas>
+    </div>
+    <div class="glass-card chatbot-container">
+        <div class="chatbot-header">
+            <h3><i class="fas fa-robot"></i> Budget Assistant</h3>
+            <div class="chatbot-actions">
+                <button id="dashboardClearChat" title="Clear chat"><i class="fas fa-trash-alt"></i></button>
+            </div>
+        </div>
+        <div class="chatbot-messages" id="dashboardChatMessages">
+            <div class="message bot-message">
+                <div class="message-content">
+                    <p>👋 Hello! I'm your financial assistant. I'm here to help you manage your money better.</p>
+                </div>
+                <div class="message-time">Now</div>
+            </div>
+            <div class="message bot-message">
+                <div class="message-content">
+                    <p>You can ask me about budget tips, saving strategies, or expense management.</p>
+                </div>
+                <div class="message-time">Now</div>
+            </div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="dashboardChatInput" placeholder="Type your message here...">
+            <button id="dashboardSendMessage"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+</div>
+
+<!-- Form Section -->
+<div class="form-section">
+    <div class="glass-card form-card">
+        <h2 class="form-title"><i class="fas fa-plus-circle"></i> Add Income</h2>
+        <form id="incomeForm">
+            <div class="form-group">
+                <label for="incomeAmount" class="form-label">Amount</label>
+                <input type="number" id="incomeAmount" name="amount" class="form-input" placeholder="0.00" step="0.01" required>
+            </div>
+            <div class="form-group">
+                <label for="incomeSource" class="form-label">Source</label>
+                <select id="incomeSource" name="category" class="form-input form-select income-select" required>
+                    <option value="">Select source</option>
+                    <option value="salary">Salary</option>
+                    <option value="freelance">Freelance</option>
+                    <option value="investment">Investment</option>
+                    <option value="gift">Gift</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="incomeDate" class="form-label">Date</label>
+                <input type="date" id="incomeDate" name="date" class="form-input" required value="<%= new Date().toISOString().split('T')[0] %>">
+            </div>
+            <div class="form-group">
+                <label for="incomeDescription" class="form-label">Description</label>
+                <input type="text" id="incomeDescription" name="description" class="form-input" placeholder="Optional notes">
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-check"></i> Add Income
+            </button>
+        </form>
+    </div>
+
+    <div class="glass-card form-card">
+        <h2 class="form-title"><i class="fas fa-minus-circle"></i> Add Expense</h2>
+        <form id="expenseForm" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="expenseAmount" class="form-label">Amount</label>
+                <input type="number" id="expenseAmount" name="amount" class="form-input" placeholder="0.00" step="0.01" required>
+            </div>
+            <div class="form-group">
+                <label for="expenseCategory" class="form-label">Category</label>
+                <select id="expenseCategory" name="category" class="form-input form-select" required>
+                    <option value="">Select category</option>
+                    <option value="Housing">Housing</option>
+                    <option value="Food">Food</option>
+                    <option value="Transportation">Transportation</option>
+                    <option value="Entertainment">Entertainment</option>
+                    <option value="Health">Health</option>
+                    <option value="Education">Education</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="expenseDate" class="form-label">Date</label>
+                <input type="date" id="expenseDate" name="date" class="form-input" required value="<%= new Date().toISOString().split('T')[0] %>">
+            </div>
+            <div class="form-group">
+                <label for="expenseDescription" class="form-label">Description</label>
+                <input type="text" id="expenseDescription" name="description" class="form-input" placeholder="Optional notes">
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-check"></i> Add Expense
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Transactions Section -->
+<div class="glass-card transactions-section">
+    <div class="section-header">
+        <h2 class="section-title">Recent Transactions</h2>
+        <a href="/expenses" class="view-all">View All</a>
+    </div>
+
+    <!-- Desktop Table -->
+    <table class="transactions-table">
+        <thead>
+            <tr>
+                <th>Category</th>
+                <th>Description</th>
+                <th>Date</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (expenses && expenses.length > 0) { %>
+                <% expenses.forEach(expense => { %>
+                    <tr>
+                        <td>
+                            <div class="transaction-category">
+                                <div class="category-icon">
+                                    <i class="fas fa-tag"></i>
+                                </div>
+                                <span><%= expense.category %></span>
+                            </div>
+                        </td>
+                        <td><%= expense.description %></td>
+                        <td><%= new Date(expense.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %></td>
+                        <td class="transaction-amount expense">-$<%= expense.amount.toFixed(2) %></td>
+                        <td><span class="transaction-status status-completed">Completed</span></td>
+                        <td>
+                            <a href="/expenses/edit/<%= expense._id %>" class="action-btn"><i class="fas fa-edit"></i></a>
+                            <button class="action-btn delete-expense" data-id="<%= expense._id %>"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                <% }) %>
+            <% } else { %>
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 20px;">No transactions found. Add your first transaction above.</td>
+                </tr>
+            <% } %>
+        </tbody>
+    </table>
+
+    <!-- Mobile Cards -->
+    <div class="transactions-cards">
+        <% if (expenses && expenses.length > 0) { %>
+            <% expenses.forEach(expense => { %>
+                <div class="transaction-card">
+                    <div class="transaction-card-left">
+                        <div class="category-icon">
+                            <i class="fas fa-tag"></i>
+                        </div>
+                        <div>
+                            <p><%= expense.category %></p>
+                            <p class="transaction-card-date"><%= new Date(expense.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %></p>
+                        </div>
+                    </div>
+                    <div class="transaction-card-right">
+                        <p class="transaction-amount expense">-$<%= expense.amount.toFixed(2) %></p>
+                        <p><%= expense.description %></p>
+                    </div>
+                </div>
+            <% }) %>
+        <% } else { %>
+            <div style="text-align: center; padding: 20px;">No transactions found. Add your first transaction above.</div>
+        <% } %>
+    </div>
+</div>
+
+    <!-- Chart Data -->
+    <script>
+        // Prepare chart data from server
+        const chartData = {
+            categories: <%- JSON.stringify((typeof expensesByCategory !== 'undefined' && expensesByCategory.length > 0) ? expensesByCategory.map(cat => cat._id) : ['No Data']) %>,
+            amounts: <%- JSON.stringify((typeof expensesByCategory !== 'undefined' && expensesByCategory.length > 0) ? expensesByCategory.map(cat => cat.total) : [100]) %>,
+            colors: [
+                '#6c5ce7',
+                '#00cec9',
+                '#a29bfe',
+                '#fd79a8',
+                '#55efc4',
+                '#ffeaa7',
+                '#fab1a0'
+            ]
+        };
+    </script>
+
+    <!-- Main JavaScript -->
+    <script>
+        // This script will run after page.js is loaded
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize Chart with data from the server
+            const ctx = document.getElementById('expenseChart').getContext('2d');
+
+            const expenseChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: chartData.categories,
+                    datasets: [{
+                        data: chartData.amounts,
+                        backgroundColor: chartData.colors,
+                        borderWidth: 0,
+                        hoverOffset: 15
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                color: 'var(--text)',
+                                font: {
+                                    size: 12
+                                },
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    let label = context.label || '';
+                                    let value = context.raw || 0;
+                                    let total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    let percentage = Math.round((value / total) * 100);
+                                    return `${label}: $${value.toFixed(2)} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '70%',
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            });
+        });
+    </script>
+    <script src="/js/page.js"></script>
+    <script src="/js/dashboard-chat.js"></script>
+</div>
+
+<%- include('partials/footer') %>

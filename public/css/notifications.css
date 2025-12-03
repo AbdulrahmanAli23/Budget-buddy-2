@@ -1,0 +1,316 @@
+/* Notification Bell Styles */
+.notification-bell {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(108, 92, 231, 0.2);
+  cursor: pointer;
+  transition: var(--transition);
+  z-index: 9500; /* Higher z-index to ensure it stays above other elements */
+}
+
+.notification-bell:hover {
+  background: rgba(108, 92, 231, 0.3);
+}
+
+.notification-bell i {
+  font-size: 18px;
+  color: var(--primary);
+}
+
+.notification-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background-color: #f44336;
+  color: white;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+  font-weight: 600;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+}
+
+.notification-badge.active {
+  display: flex;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  }
+}
+
+/* Notification Dropdown */
+.notification-dropdown {
+  position: fixed;
+  top: 80px;
+  right: 30px;
+  width: 350px;
+  max-width: calc(100vw - 40px);
+  background: var(--card-bg);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  z-index: 9999;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  overflow: hidden;
+}
+
+.notification-bell.active .notification-dropdown {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.notification-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--text);
+}
+
+.view-all-link {
+  font-size: 12px;
+  color: var(--primary);
+  text-decoration: none;
+  transition: var(--transition);
+}
+
+.view-all-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.notification-list {
+  max-height: 350px;
+  overflow-y: auto;
+  padding: 10px 0;
+  -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+}
+
+.notification-item {
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: var(--transition);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.notification-item:last-child {
+  border-bottom: none;
+}
+
+.notification-item:hover {
+  background: rgba(108, 92, 231, 0.1);
+}
+
+/* Viewed notification styles */
+.notification-item.notification-viewed {
+  opacity: 0.7;
+}
+
+.notification-item.notification-viewed .notification-title {
+  font-weight: normal;
+}
+
+.notification-item.notification-viewed:hover {
+  opacity: 1;
+}
+
+.notification-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.notification-icon.overdue {
+  background: rgba(214, 48, 49, 0.2);
+  color: var(--danger);
+}
+
+.notification-icon.today {
+  background: rgba(253, 203, 110, 0.2);
+  color: var(--warning);
+}
+
+.notification-icon.tomorrow,
+.notification-icon.upcoming {
+  background: rgba(0, 184, 148, 0.2);
+  color: var(--success);
+}
+
+.notification-content {
+  flex: 1;
+}
+
+.notification-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: var(--text);
+}
+
+.notification-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.notification-date {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.notification-amount {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.notification-status {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.notification-status.overdue {
+  background: rgba(214, 48, 49, 0.2);
+  color: var(--danger);
+}
+
+.notification-status.today {
+  background: rgba(253, 203, 110, 0.2);
+  color: var(--warning);
+}
+
+.notification-status.tomorrow,
+.notification-status.upcoming {
+  background: rgba(0, 184, 148, 0.2);
+  color: var(--success);
+}
+
+/* Budget notification status colors */
+.notification-status.warning {
+  background: rgba(255, 152, 0, 0.2);
+  color: #ff9800;
+}
+
+.notification-status.exceeded {
+  background: rgba(244, 67, 54, 0.2);
+  color: #f44336;
+}
+
+/* Budget notification icon colors */
+.notification-icon.warning {
+  background: rgba(255, 152, 0, 0.2);
+  color: #ff9800;
+}
+
+.notification-icon.exceeded {
+  background: rgba(244, 67, 54, 0.2);
+  color: #f44336;
+}
+
+/* Budget percentage styling */
+.budget-percentage {
+  background-color: rgba(25, 118, 210, 0.1);
+  color: #1976d2;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-left: 8px;
+}
+
+.notification-footer {
+  padding: 15px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: center;
+}
+
+.btn-sm {
+  padding: 8px 15px;
+  font-size: 12px;
+}
+
+.notification-empty {
+  padding: 30px 20px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.notification-empty i {
+  font-size: 40px;
+  margin-bottom: 10px;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.notification-loading {
+  padding: 30px 20px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.notification-loading i {
+  font-size: 24px;
+  color: var(--primary);
+}
+
+/* Responsive styles */
+@media (max-width: 576px) {
+  .notification-dropdown {
+    position: fixed;
+    top: 70px;
+    left: 20px;
+    right: 20px;
+    width: auto;
+    max-height: 80vh;
+  }
+
+  .notification-list {
+    max-height: 50vh;
+  }
+}

@@ -1,0 +1,93 @@
+<% if (typeof user !=='undefined' && user) { %>
+    <% if (typeof adminPage==='undefined' || !adminPage) { %>
+        </main>
+        </div>
+        <% } %>
+
+            <!-- Toast Container -->
+            <div class="toast-container" id="toastContainer"></div>
+
+            <% if (typeof scripts !=='undefined' ) { %>
+                <% scripts.forEach(script=> { %>
+                    <script src="/js/<%= script %>.js"></script>
+                    <% }) %>
+                        <% } %>
+                            </body>
+
+                            </html>
+                            <% } else { %>
+                                <!-- Footer -->
+                                <footer class="footer">
+                                    <div class="footer-content">
+                                        <div class="footer-about">
+                                            <div class="footer-logo">
+                                                <i class="fas fa-wallet footer-logo-icon"></i>
+                                                <span class="footer-logo-text">Budget Buddy</span>
+                                            </div>
+                                            <p class="footer-description">
+                                                Budget Buddy helps you achieve financial freedom through smart
+                                                budgeting,
+                                                expense tracking, and personalized insights.
+                                            </p>
+                                            <div class="social-links">
+                                                <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                                                <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                                                <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                                                <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                                            </div>
+                                        </div>
+                                        <div class="footer-links">
+                                            <div class="link-group">
+                                                <h4 class="link-title">Product</h4>
+                                                <ul class="link-list">
+                                                    <li class="link-item"><a href="#" class="link">Features</a></li>
+                                                    <li class="link-item"><a href="#" class="link">Pricing</a></li>
+                                                    <li class="link-item"><a href="#" class="link">FAQ</a></li>
+                                                    <li class="link-item"><a href="#" class="link">Roadmap</a></li>
+                                                </ul>
+                                            </div>
+                                            <div class="link-group">
+                                                <h4 class="link-title">Company</h4>
+                                                <ul class="link-list">
+                                                    <li class="link-item"><a href="#" class="link">About Us</a></li>
+                                                    <li class="link-item"><a href="#" class="link">Careers</a></li>
+                                                    <li class="link-item"><a href="#" class="link">Blog</a></li>
+                                                    <li class="link-item"><a href="#" class="link">Contact</a></li>
+                                                </ul>
+                                            </div>
+                                            <div class="link-group">
+                                                <h4 class="link-title">Resources</h4>
+                                                <ul class="link-list">
+                                                    <li class="link-item"><a href="#" class="link">Help Center</a></li>
+                                                    <li class="link-item"><a href="#" class="link">Tutorials</a></li>
+                                                    <li class="link-item"><a href="#" class="link">Community</a></li>
+                                                    <li class="link-item"><a href="#" class="link">Webinars</a></li>
+                                                </ul>
+                                            </div>
+                                            <div class="link-group">
+                                                <h4 class="link-title">Legal</h4>
+                                                <ul class="link-list">
+                                                    <li class="link-item"><a href="#" class="link">Privacy</a></li>
+                                                    <li class="link-item"><a href="#" class="link">Terms</a></li>
+                                                    <li class="link-item"><a href="#" class="link">Security</a></li>
+                                                    <li class="link-item"><a href="#" class="link">GDPR</a></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="copyright">
+                                        &copy; <%= new Date().getFullYear() %> Budget Buddy. All rights reserved.
+                                    </div>
+                                </footer>
+                                </div>
+
+                                <script src="/js/index.js"></script>
+                                <% if (typeof scripts !=='undefined' ) { %>
+                                    <% scripts.forEach(script=> { %>
+                                        <script src="/js/<%= script %>.js"></script>
+                                        <% }) %>
+                                            <% } %>
+                                                </body>
+
+                                                </html>
+                                                <% } %>

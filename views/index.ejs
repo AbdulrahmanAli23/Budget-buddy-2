@@ -1,0 +1,202 @@
+<%- include('partials/header') %>
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <h1 class="hero-title"><%= language === 'ar' ? 'تحكم في أموالك' : 'Take Control of Your Finances' %></h1>
+        <p class="hero-subtitle">
+            <%= language === 'ar' ? 'ساعدك Budget Buddy على تتبع مصروفاتك، وضع أهداف ادخار، وتحقيق الحرية المالية بأدوات ذكية ورؤى مخصصة.' : 'Budget Buddy helps you track expenses, set savings goals, and achieve financial freedom with intuitive tools and personalized insights.' %>
+        </p>
+        <div class="hero-actions">
+            <% if (typeof user !== 'undefined' && user) { %>
+                <button class="btn btn-primary" id="dashboardBtn">
+                    <i class="fas fa-tachometer-alt"></i> <%= language === 'ar' ? 'لوحة التحكم' : 'Go to Dashboard' %>
+                </button>
+            <% } else { %>
+                <button class="btn btn-primary" id="getStartedBtn">
+                    <i class="fas fa-rocket"></i> <%= language === 'ar' ? 'ابدأ الآن' : 'Get Started' %>
+                </button>
+            <% } %>
+
+            <!-- زر Watch Demo -->
+            <button class="btn btn-outline" id="watchDemoBtn">
+                <i class="fas fa-play-circle"></i> <%= language === 'ar' ? 'شاهد العرض' : 'Watch Demo' %>
+            </button>
+
+            <!-- النافذة المنبثقة للفيديو -->
+            <div id="videoModal" style="
+                display: none;
+                position: fixed;
+                top: 10%;
+                left: 10%;
+                width: 80%;
+                height: 80%;
+                background: white;
+                z-index: 1000;
+                box-shadow: 0 0 20px rgba(0,0,0,0.5);">
+                
+                <!-- زر إغلاق -->
+                <button onclick="closeVideo()" style="
+                    position: absolute;
+                    top: 10px;
+                    right: 10px;
+                    z-index: 1001;
+                    font-size: 18px;">X</button>
+
+                <!-- iframe للفيديو -->
+                <iframe id="videoFrame" width="100%" height="100%" frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen>
+                </iframe>
+            </div>
+
+            <!-- سكربت الفيديو -->
+            <script>
+                document.getElementById('watchDemoBtn').addEventListener('click', function() {
+                    const videoId = 'eyfLhYyDfwA';
+                    document.getElementById('videoFrame').src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&si=hLS_7Nv97XonCn23`;
+                    document.getElementById('videoModal').style.display = "block";
+                });
+            
+                function closeVideo() {
+                    document.getElementById('videoFrame').src = "";
+                    document.getElementById('videoModal').style.display = "none";
+                }
+            </script>
+        </div>
+
+        <div class="trust-badges">
+            <!-- Trust badges would go here -->
+        </div>
+    </div>
+    <div class="hero-image">
+        <img src="/images/image.png" alt="Budget Buddy App Preview">
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features">
+    <h2 class="section-title"><%= language === 'ar' ? 'مميزات قوية' : 'Powerful Features' %></h2>
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-chart-pie"></i>
+            </div>
+            <h3 class="feature-title"><%= language === 'ar' ? 'تتبع المصروفات' : 'Expense Tracking' %></h3>
+            <p class="feature-description">
+                <%= language === 'ar' ? 'صنف معاملاتك تلقائيًا وشاهد أنماط الإنفاق برسوم بيانية تفاعلية وجميلة.' : 'Automatically categorize transactions and visualize your spending patterns with beautiful, interactive charts.' %>
+            </p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-bullseye"></i>
+            </div>
+            <h3 class="feature-title"><%= language === 'ar' ? 'تحديد الأهداف' : 'Goal Setting' %></h3>
+            <p class="feature-description">
+                <%= language === 'ar' ? 'حدد وتتبع أهدافك المالية للادخار أو سداد الديون أو المشتريات الكبيرة مع متابعة التقدم.' : 'Set and track financial goals for savings, debt repayment, or big purchases with progress tracking.' %>
+            </p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-bell"></i>
+            </div>
+            <h3 class="feature-title"><%= language === 'ar' ? 'تذكيرات ذكية' : 'Smart Reminders' %></h3>
+            <p class="feature-description">
+                <%= language === 'ar' ? 'لا تفوت أي فاتورة مع تذكيرات وتنبيهات قابلة للتخصيص لمواعيد الاستحقاق.' : 'Never miss a bill payment with customizable reminders and alerts for upcoming due dates.' %>
+            </p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-lock"></i>
+            </div>
+            <h3 class="feature-title"><%= language === 'ar' ? 'أمان على مستوى البنوك' : 'Bank-Level Security' %></h3>
+            <p class="feature-description">
+                <%= language === 'ar' ? 'بياناتك محمية بتشفير 256-بت ولا نقوم أبدًا بتخزين بياناتك البنكية.' : 'Your data is protected with 256-bit encryption and we never store your banking credentials.' %>
+            </p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-mobile-alt"></i>
+            </div>
+            <h3 class="feature-title"><%= language === 'ar' ? 'متوافق مع الجوال' : 'Mobile Friendly' %></h3>
+            <p class="feature-description">
+                <%= language === 'ar' ? 'يمكنك الوصول إلى ميزانيتك من أي مكان عبر تطبيق الويب المتجاوب.' : 'Access your budget anywhere with our fully responsive web app that works on all devices.' %>
+            </p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-lightbulb"></i>
+            </div>
+            <h3 class="feature-title"><%= language === 'ar' ? 'تحليلات ذكية' : 'AI Insights' %></h3>
+            <p class="feature-description">
+                <%= language === 'ar' ? 'احصل على توصيات مخصصة لتحسين إنفاقك وزيادة معدل ادخارك.' : 'Get personalized recommendations to optimize your spending and increase your savings rate.' %>
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section class="testimonials">
+    <h2 class="section-title"><%= language === 'ar' ? 'آراء مستخدمينا' : 'What Our Users Say' %></h2>
+    <div class="testimonials-grid">
+        <div class="testimonial-card">
+            <p class="testimonial-content">
+                "Budget Buddy completely transformed how I manage my money. I've saved over $5,000
+                in just six months using their goal tracking features!"
+            </p>
+            <div class="testimonial-author">
+                <div class="author-avatar">SM</div>
+                <div class="author-info">
+                    <span class="author-name">Ahmed mahmoud</span>
+                    <span class="author-title">Marketing Director</span>
+                </div>
+            </div>
+        </div>
+        <div class="testimonial-card">
+            <p class="testimonial-content">
+                "As a freelancer with irregular income, Budget Buddy helps me plan my finances
+                better than any other app I've tried. The cash flow projections are a game-changer."
+            </p>
+            <div class="testimonial-author">
+                <div class="author-avatar">DJ</div>
+                <div class="author-info">
+                    <span class="author-name">ali mostafa</span>
+                    <span class="author-title">Freelance Designer</span>
+                </div>
+            </div>
+        </div>
+        <div class="testimonial-card">
+            <p class="testimonial-content">
+                "The bill reminders alone are worth the subscription. I used to waste so much money
+                on late fees - now my payments are always on time."
+            </p>
+            <div class="testimonial-author">
+                <div class="author-avatar">TP</div>
+                <div class="author-info">
+                    <span class="author-name">mohamed ahmed</span>
+                    <span class="author-title">Teacher</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta">
+    <h2 class="cta-title"><%= language === 'ar' ? 'جاهز لتغيير وضعك المالي؟' : 'Ready to Transform Your Finances?' %></h2>
+    <p class="cta-subtitle">
+        <%= language === 'ar' ? 'انضم إلى آلاف المستخدمين الذين سيطروا على أموالهم مع Budget Buddy. ابدأ تجربتك المجانية الآن - بدون بطاقة ائتمان.' : 'Join thousands of users who have taken control of their money with Budget Buddy. Start your free 30-day trial today - no credit card required.' %>
+    </p>
+    <% if (typeof user !== 'undefined' && user) { %>
+        <button class="btn btn-primary" id="ctaDashboardBtn" style="padding: 15px 30px; font-size: 18px;">
+            <i class="fas fa-tachometer-alt"></i> <%= language === 'ar' ? 'لوحة التحكم' : 'Go to Dashboard' %>
+        </button>
+    <% } else { %>
+        <button class="btn btn-primary" id="ctaRegisterBtn" style="padding: 15px 30px; font-size: 18px;">
+            <i class="fas fa-rocket"></i> <%= language === 'ar' ? 'ابدأ التجربة المجانية' : 'Start Free Trial' %>
+        </button>
+    <% } %>
+</section>
+
+<%- include('partials/footer') %>

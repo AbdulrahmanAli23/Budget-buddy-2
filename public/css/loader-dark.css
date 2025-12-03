@@ -1,0 +1,35 @@
+/**
+ * Dark Theme Loader Styles for Budget Buddy
+ */
+
+html[data-theme="dark"] .loader-container {
+    background-color: #000000;
+}
+
+html[data-theme="dark"] .loader-circle-outer {
+    border-top-color: #6c5ce7;
+}
+
+html[data-theme="dark"] .loader-circle-middle {
+    border-right-color: #00cec9;
+}
+
+html[data-theme="dark"] .loader-circle-inner {
+    border-bottom-color: #a29bfe;
+}
+
+html[data-theme="dark"] .loader-icon {
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .loader-progress {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme="dark"] .loader-progress-bar {
+    background: linear-gradient(90deg, #6c5ce7, #00cec9);
+}
+
+html[data-theme="dark"] .loader-text {
+    color: #ffffff;
+}

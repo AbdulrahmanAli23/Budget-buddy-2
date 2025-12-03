@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= language === 'ar' ? 'إعدادات العملة - Budget Buddy' : 'Currency Settings - Budget Buddy' %></title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/currency-settings.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <%- include('partials/header') %>
+    
+    <div class="container">
+        <div class="currency-settings-container">
+            <div class="settings-header">
+                <h1><i class="fas fa-coins"></i> <%= language === 'ar' ? 'إعدادات العملة' : 'Currency Settings' %></h1>
+                <p><%= language === 'ar' ? 'إدارة العملة المفضلة لديك وعرض أسعار الصرف' : 'Manage your preferred currency and view exchange rates' %></p>
+            </div>
+
+            <!-- Current Preferred Currency -->
+            <div class="current-currency-section">
+                <h2><i class="fas fa-star"></i> <%= language === 'ar' ? 'العملة المفضلة الحالية' : 'Current Preferred Currency' %></h2>
+                <div class="current-currency-card">
+                    <div class="currency-info">
+                        <span class="currency-symbol" id="currentSymbol">$</span>
+                        <div class="currency-details">
+                            <h3 id="currentCurrencyName">US Dollar</h3>
+                            <p id="currentCurrencyCode">USD</p>
+                        </div>
+                    </div>
+                    <button class="change-currency-btn" onclick="openCurrencySelector()">
+                        <i class="fas fa-edit"></i> <%= language === 'ar' ? 'تغيير العملة' : 'Change Currency' %>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Currency Converter -->
+            <div class="converter-section">
+                <h2><i class="fas fa-exchange-alt"></i> <%= language === 'ar' ? 'محول العملات' : 'Currency Converter' %></h2>
+                <div class="converter-card">
+                    <div class="converter-inputs">
+                        <div class="input-group">
+                            <label for="amount"><%= language === 'ar' ? 'المبلغ' : 'Amount' %></label>
+                            <input type="number" id="amount" placeholder="<%= language === 'ar' ? 'أدخل المبلغ' : 'Enter amount' %>" step="0.01" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="fromCurrency"><%= language === 'ar' ? 'من' : 'From' %></label>
+                            <select id="fromCurrency">
+                                <option value=""><%= language === 'ar' ? 'اختر العملة' : 'Select currency' %></option>
+                            </select>
+                        </div>
+                        <div class="swap-btn" onclick="swapCurrencies()">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                        <div class="input-group">
+                            <label for="toCurrency"><%= language === 'ar' ? 'إلى' : 'To' %></label>
+                            <select id="toCurrency">
+                                <option value=""><%= language === 'ar' ? 'اختر العملة' : 'Select currency' %></option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="convert-btn" onclick="convertCurrency()">
+                        <i class="fas fa-calculator"></i> <%= language === 'ar' ? 'تحويل' : 'Convert' %>
+                    </button>
+                    <div class="conversion-result" id="conversionResult" style="display: none;">
+                        <div class="result-card">
+                            <div class="original-amount">
+                                <span id="originalAmount">0</span>
+                                <span id="originalCurrency">EUR</span>
+                            </div>
+                            <div class="equals-sign">=</div>
+                            <div class="converted-amount">
+                                <span id="convertedAmount">0</span>
+                                <span id="convertedCurrency">EUR</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exchange Rates -->
+            <div class="exchange-rates-section">
+                <h2><i class="fas fa-chart-line"></i> <%= language === 'ar' ? 'أسعار الصرف الحالية' : 'Current Exchange Rates' %></h2>
+                <div class="rates-grid" id="ratesGrid">
+                    <!-- Exchange rates will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Currency Selector Modal -->
+    <div class="modal" id="currencyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-globe"></i> <%= language === 'ar' ? 'اختر عملتك المفضلة' : 'Select Your Preferred Currency' %></h2>
+                <span class="close" onclick="closeCurrencySelector()"><%= language === 'ar' ? 'إغلاق' : '&times;' %></span>
+            </div>
+            <div class="modal-body">
+                <div class="search-box">
+                    <input type="text" id="currencySearch" placeholder="<%= language === 'ar' ? 'ابحث عن العملات...' : 'Search currencies...' %>">
+                    <i class="fas fa-search"></i>
+                </div>
+                <div class="currencies-list" id="currenciesList">
+                    <!-- Currencies will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%- include('partials/footer') %>
+    
+    <script src="/js/currency-settings.js"></script>
+</body>
+</html> 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Settings - Budget Buddy</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/currency-settings.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <%- include('partials/header') %>
+    
+    <div class="container">
+        <div class="currency-settings-container">
+            <div class="settings-header">
+                <h1><i class="fas fa-coins"></i> Currency Settings</h1>
+                <p>Manage your preferred currency and view exchange rates</p>
+            </div>
+
+            <!-- Current Preferred Currency -->
+            <div class="current-currency-section">
+                <h2><i class="fas fa-star"></i> Current Preferred Currency</h2>
+                <div class="current-currency-card">
+                    <div class="currency-info">
+                        <span class="currency-symbol" id="currentSymbol">$</span>
+                        <div class="currency-details">
+                            <h3 id="currentCurrencyName">US Dollar</h3>
+                            <p id="currentCurrencyCode">USD</p>
+                        </div>
+                    </div>
+                    <button class="change-currency-btn" onclick="openCurrencySelector()">
+                        <i class="fas fa-edit"></i> Change Currency
+                    </button>
+                </div>
+            </div>
+
+            <!-- Currency Converter -->
+            <div class="converter-section">
+                <h2><i class="fas fa-exchange-alt"></i> Currency Converter</h2>
+                <div class="converter-card">
+                    <div class="converter-inputs">
+                        <div class="input-group">
+                            <label for="amount">Amount</label>
+                            <input type="number" id="amount" placeholder="Enter amount" step="0.01" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="fromCurrency">From</label>
+                            <select id="fromCurrency">
+                                <option value="">Select currency</option>
+                            </select>
+                        </div>
+                        <div class="swap-btn" onclick="swapCurrencies()">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                        <div class="input-group">
+                            <label for="toCurrency">To</label>
+                            <select id="toCurrency">
+                                <option value="">Select currency</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="convert-btn" onclick="convertCurrency()">
+                        <i class="fas fa-calculator"></i> Convert
+                    </button>
+                    <div class="conversion-result" id="conversionResult" style="display: none;">
+                        <div class="result-card">
+                            <div class="original-amount">
+                                <span id="originalAmount">0</span>
+                                <span id="originalCurrency">USD</span>
+                            </div>
+                            <div class="equals-sign">=</div>
+                            <div class="converted-amount">
+                                <span id="convertedAmount">0</span>
+                                <span id="convertedCurrency">EUR</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exchange Rates -->
+            <div class="exchange-rates-section">
+                <h2><i class="fas fa-chart-line"></i> Current Exchange Rates</h2>
+                <div class="rates-grid" id="ratesGrid">
+                    <!-- Exchange rates will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Currency Selector Modal -->
+    <div class="modal" id="currencyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-globe"></i> Select Your Preferred Currency</h2>
+                <span class="close" onclick="closeCurrencySelector()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="search-box">
+                    <input type="text" id="currencySearch" placeholder="Search currencies...">
+                    <i class="fas fa-search"></i>
+                </div>
+                <div class="currencies-list" id="currenciesList">
+                    <!-- Currencies will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%- include('partials/footer') %>
+    
+    <script src="/js/currency-settings.js"></script>
+</body>
+</html> 

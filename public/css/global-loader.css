@@ -1,0 +1,204 @@
+/**
+ * Global Page Loader Styles for Budget Buddy
+ * 
+ * This CSS file contains styles for the loading animation
+ * that appears when any page is refreshed or loaded.
+ */
+
+/* Page Loader Container */
+.page-loader-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+/* Page Loader Content */
+.page-loader-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  max-width: 80%;
+}
+
+/* Logo */
+.page-loader-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 30px;
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+.page-loader-logo .logo-icon {
+  font-size: 48px;
+  color: var(--primary);
+  margin-bottom: 15px;
+  animation: pulse 2s infinite;
+}
+
+.page-loader-text {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 1px;
+}
+
+/* Spinner */
+.page-loader-spinner {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  margin-bottom: 30px;
+}
+
+.spinner-ring {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 4px solid transparent;
+  border-top-color: var(--primary);
+  animation: spin 1.5s linear infinite;
+}
+
+.spinner-ring:nth-child(2) {
+  width: 70%;
+  height: 70%;
+  top: 15%;
+  left: 15%;
+  border-top-color: var(--accent);
+  animation: spin 2s linear infinite reverse;
+}
+
+.spinner-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 15px;
+  height: 15px;
+  background-color: var(--primary);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* Progress Bar */
+.page-loader-progress {
+  width: 250px;
+  height: 6px;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 15px;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  border-radius: 10px;
+  transition: width 0.1s ease;
+}
+
+/* Message */
+.page-loader-message {
+  font-size: 16px;
+  color: var(--secondary);
+  margin-top: 10px;
+  animation: fadeInUp 0.5s ease-in-out;
+}
+
+/* Animations */
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+  .page-loader-logo .logo-icon {
+    font-size: 40px;
+  }
+  
+  .page-loader-text {
+    font-size: 24px;
+  }
+  
+  .page-loader-spinner {
+    width: 60px;
+    height: 60px;
+  }
+  
+  .page-loader-progress {
+    width: 200px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-loader-logo .logo-icon {
+    font-size: 36px;
+  }
+  
+  .page-loader-text {
+    font-size: 20px;
+  }
+  
+  .page-loader-spinner {
+    width: 50px;
+    height: 50px;
+  }
+  
+  .page-loader-progress {
+    width: 180px;
+  }
+  
+  .page-loader-message {
+    font-size: 14px;
+  }
+}

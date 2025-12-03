@@ -1,0 +1,51 @@
+{
+  "name": "budget-buddy",
+  "version": "1.0.0",
+  "description": "A budget tracking application",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "prod": "set NODE_ENV=production && node server.js",
+    "prod:linux": "NODE_ENV=production node server.js",
+    "init-currencies": "node scripts/initCurrencies.js",
+    "migrate-currency": "node scripts/migrateToMultiCurrency.js"
+  },
+  "keywords": [
+    "budget",
+    "finance",
+    "expense",
+    "tracking",
+    "pwa",
+    "progressive-web-app",
+    "money-management"
+  ],
+  "author": "Budget Buddy Team",
+  "license": "ISC",
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "axios": "^1.6.0",
+    "bcryptjs": "^2.4.3",
+    "body-parser": "^1.20.2",
+    "connect-mongo": "^5.1.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "ejs": "^3.1.9",
+    "express": "^4.18.2",
+    "express-session": "^1.17.3",
+    "express-validator": "^7.0.1",
+    "helmet": "^7.2.0",
+    "html2pdf.js": "^0.10.3",
+    "method-override": "^3.0.0",
+    "mongoose": "^8.0.3",
+    "morgan": "^1.10.0",
+    "multer": "^2.0.1",
+    "nodemailer": "^6.10.1",
+    "passport": "^0.7.0",
+    "passport-google-oauth20": "^2.0.0",
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}
